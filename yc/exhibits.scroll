@@ -884,6 +884,123 @@ transcript
  « Reply all
  → Forward
 
+id bitcoin
+title Bitcoin
+year 2013
+source Brian Armstrong
+kind email
+image Gmail - Bitcoin-longpic.jpg
+transcript
+ Gmail - Bitcoin
+ Brian Armstrong <brian@coinbase.com>
+ To: Breck Yunits <breck7@gmail.com>
+ Fri, Feb 8, 2013 at 2:27 PM
+ 
+ Thanks Breck :)
+ Brian Armstrong
+ Founder, CEO
+ Coinbase
+ San Francisco, CA, USA
+ C: 415-843-1515
+ On Fri, Feb 8, 2013 at 12:09 PM, Breck Yunits <breck7@gmail.com> wrote:
+ Just saw the blog post. Great job!
+ On Thu, Jul 19, 2012 at 1:27 AM, Brian Armstrong <brian@coinbase.com> wrote:
+ Yep, not sure if that was us (probably lots of factors) but cool in general.
+ On tracking the history - yes you can trace it back to previous bitcoin
+ addresses unless someone goes out of their way to cover their tracks. But
+ linking a bitcoin address to a person is trickier. You might get lucky with
+ some googling or surveillance unless the person goes out of their way to
+ cover their tracks.
+ More info: https://en.bitcoin.it/wiki/Anonymity
+ Brian Armstrong
+ Founder, CEO
+ Coinbase
+ San Francisco, CA, USA
+ C: 415-843-1515
+ On Wed, Jul 18, 2012 at 5:58 PM, Breck Yunits <breck7@gmail.com> wrote:
+ Hi Brian,
+ Another dumb bitcoin question. Can you track the flow of bitcoins over time?
+ In other words, if I send you a bitcoin, and then you send it to Bob, who
+ sends it to Frank, is there a way that Frank can see the "history" of that
+ particular bitcoin?
+ Just saw the price shot up since your launch. Way to go!
+ -Breck
+ On Fri, Jul 13, 2012 at 4:43 PM, Brian Armstrong <brian@coinbase.com> wrote:
+ Thanks!
+ Hmm, will think about that on the remember me. Most banks, paypal, etc don't
+ use these for security reasons. But for example on the mobile browser on my
+ phone I keep a tab open all the time with coinbase and I stay logged in. But
+ I only do this because I have a pin code on my phone to unlock it. If we were
+ going to leave people logged in like that we'd need to probably setup a 4
+ digit pin when you send money, or something along those lines.
+ Brian Armstrong
+ Founder, CEO
+ Coinbase
+ San Francisco, CA, USA
+ C: 415-843-1515
+ On Fri, Jul 13, 2012 at 10:07 AM, Breck Yunits <breck7@gmail.com> wrote:
+ Brian,
+ Thank you for the very helpful reply. It's encouraging to see smart people
+ like yourself building and explaining it. Really hoping it catches on big!
+ I'll definitely keep coming back (any chance you could have a "remember me"
+ button on the website?)
+ -Breck
+ On Tue, Jul 10, 2012 at 12:34 PM, Brian Armstrong <brian@coinbase.com> wrote:
+ Hey Breck,
+ Good thoughts and always happy to talk more about bitcoin.
+ On #1, I agree in general, people who do things anonymously create less
+ trust. "Satoshi" published it as a research paper (rough idea) and an open
+ source project built up around it with developers who are public with their
+ identities (Gavin Andresen being the unofficial leader, sort of like Linus
+ Torvalds for Linux). So I guess in my mind because it's open source it sort
+ of negates this concern - it would be impossible for it to be a scam since
+ you can see the source code in plain view and thousands of developers have
+ reviewed or contributed to it now. https://github.com/bitcoin/bitcoin Also,
+ you don't even have to use the official source code (we don't on Coinbase,
+ and have rewritten an implementation of the client in Ruby which better
+ suits our needs). So in this sense bitcoin is just a common language that
+ computers can speak to each other (sort of like HTTP for the internet, or an
+ email protocol like SMTP).
+ On #2, this is exactly why I'm building Coinbase! Most people agree as the
+ amount of data increases you'll see bitcoin move to a hosted model in the
+ cloud, and most consumers will interact with it without having all the data
+ on their local machine. (An analogy would be using Gmail vs running your own
+ mail server - Coinbase is trying to be Gmail in that sense.)
+ There isn't really a % of users who need to run the full client as much as
+ the good nodes on the network need to control the majority of CPU power. As
+ long as 51% or more of the CPU power on the network is being used by "good
+ nodes" then the network is safe.
+ Here are some discussions on what it would take to get 51%:
+ http://bitcoin.stackexchange.com/questions/1093/how-much-would-it-cost-to-execute-a-51-attack
+ Two caveats:
+ - if someone tried it you'd be able to see it happening and people could put
+ out a "call to arms" to plug in any spare CPUs and regain 51%
+ - the difficulty in getting 51% will get harder over time as the bitcoin
+ network keeps growing, so it will be much harder in a year or five years
+ Hope it helps!
+ Brian Armstrong
+ Founder, CEO
+ Coinbase
+ San Francisco, CA, USA
+ C: 415-843-1515
+ On Tue, Jul 10, 2012 at 9:31 AM, Breck Yunits <breck7@gmail.com> wrote:
+ Hey guys,
+ Really cool to try out Coinbase. Finally got me to look into bitcoin.
+ Had two concerns with bitcoin after doing some research and wondered if you
+ had any thoughts:
+ 1. It worries me that the creator of bitcoin did so anonymously and is no
+ longer involved. This concerns me because I can't think of many examples
+ where someone created something they are very proud of, and did it
+ anonymously. I understand there are some examples, but I think a simple
+ bayesian comparison: probability_of_scam given anonymous founder is much
+ higher than the opposite. Any thoughts on this?
+ 2. The bitcoin client took 6+ hours to get going the first time. That seemed
+ like a terrible user experience. What % of users need to be running a client
+ for the network to be successful?
+ Good luck guys!
+ Cool stuff
+ Breck
+
 id cut-your-losses
 title Did You Cut Your Losses?
 year 2013
@@ -1729,6 +1846,27 @@ transcript
  jellyfish. Or maybe just being the profitable leader in that space. Not sure what his long term plans are. I don't know where you draw
  the line between a sector you'll try and one you won't, but he's a solid entrepreneur and worth an interview.
 
+id beer-pong
+title Beer Pong
+year 2009
+source Jessica Livingston
+kind email
+image beerPong.jpeg
+context https://x.com/breckyunits/status/2127501208789365136
+transcript
+ Come to yc party!
+ SummerYC ×
+ Jessica Livingston jessica.ycombinator@gmail.com via googlegroups.c...
+ Sat, Oct 24, 2009, 5:37 PM
+ to s2009founders@googlegroups.com
+ Olark and bump are hosting a party at yc right now. If you are in the
+ neighborhood cone over for beer pong! We need some bodies:)
+ Sent from my iPhone
+ You received this message because you are subscribed to the Google Groups "s2009 founders" group.
+ To post to this group, send email to s2009founders@googlegroups.com
+ To unsubscribe from this group, send email to s2009founders+unsubscribe@googlegroups.com
+ For more options, visit this group at http://groups.google.com/group/s2009founders?hl=en
+
 id why-no-favicon
 title Why No Favicon?
 year 2009
@@ -2403,6 +2541,92 @@ transcript
  http://news.ycombinator.com/doc?id=596735
  https://news.ycombinator.com/doc?id=596735&print=t
  12/12
+
+id svb
+title Anyone bank w/ SVB?
+year 2009
+source Paul Graham
+kind email
+image svb.jpeg
+context https://x.com/breckyunits/status/2127504554698948900
+transcript
+ Fwd: Anyone bank w/ SVB?
+ Paul Graham <cryptograham@gmail.com>
+ Reply-To: cryptograham@gmail.com
+ To: jessica.ycombinator@gmail.com
+ Cc: s2009founders@googlegroups.com
+ Tue, May 5, 2009 at 5:54 PM
+ Where "perfectly good" = "rather lousy, but no worse than
+ other banks."
+ On Tue, May 5, 2009 at 8:29 PM, Jessica <jessica.ycombinator@gmail.com> wrote:
+ >
+ > fyi re SVB. YC uses BoA, which seems to have perfectly good service
+ > for our needs. Also, you can always switch banks as your company
+ > grows.
+ >
+ > That said, SVB has asked to meet with me, so I'll see if they offer
+ > any good discounts, etc. next week.
+ >
+ > --------- Forwarded message ---------
+ > From: James Lindenbaum <ja...@heroku.com>
+ > Date: Jan 20, 12:27 pm
+ > Subject: Anyone bank w/ SVB?
+ > To: ycfounders
+ >
+ > We useSVB, and moved to them from BofA because BofA was such a pain
+ > in the ass.
+ >
+ > The plus side is thatSVBis a small bank that likes catering to
+ > funded startups. You get personal attention from them, and they
+ > genuinely want your business and will work for it. If you decide to
+ > move there, get to know your account reps and managers personally -
+ > it's nice to be able to call someone when you need something, who has
+ > the power and motivation to do it for you.
+ >
+ > The downside is that they are a tiny bank, so they don't have lots of
+ > branches (doesn't matter to us, since we never need to do any
+ > transactions at the teller - though any physical deposits have to get
+ > mailed in since we're in SF).
+ >
+ > With BofA it's the opposite. They are everywhere, which is
+ > convenient, but even if you have a large account with them (>$1M),
+ > they still assign an idiot to your account, and you don't have anyone
+ > else you can deal with. Your account managers are bound by the
+ > corporate policies regardless, they don't have much motivation to keep
+ > your business, and they hit you with fees for absolutely everything.
+ >
+ > As far as interest,SVBand BofA both have reasonably competitive
+ > money market funds. We ultimately moved the bulk of our capital to
+ > Oppenheimer for more active management. We useSVBfor checking, a
+ > money market account for 30 days of payables coverage, and for our
+ > credit cards.
+ >
+ > At the end of the day, this stuff doesn't really matter much -
+ > minimize hassle.
+ >
+ > - James
+ >
+ > On Jan 20, 2009, at 9:03 AM, jamiequ...@gmail.com wrote:
+ >
+ >> We found that lawyers push them hard probably just because they have
+ >> deals with them. I suggest not moving your money, if you are happy
+ >> with BofA its really not worth the hassle. If you need a better place
+ >> to store your money to get interest (as if there is anywhere you can
+ >> get decent interest nowadays) I suggest opening a separate account
+ >> with Vanguard, they have a lot of good money market options.
+ >> Best,
+ >> Jamie
+ >> On Jan 17, 2:21 pm, Christopher Golda <chris.go...@urbantwelve.com>
+ >> wrote:
+ >>> I'd appreciate any feedback on Silicon Valley Bank from those banking
+ >>> w/ them. Pros? Cons? We're currently with BofA, but our counsel
+ >>> recommendedSVB.
+ >>> Thanks,
+ >>> C
+ You received this message because you are subscribed to the Google Groups "s2009 founders" group.
+ To post to this group, send email to s2009founders@googlegroups.com
+ To unsubscribe from this group, send email to s2009founders+unsubscribe@googlegroups.com
+ For more options, visit this group at http://groups.google.com/group/s2009founders?hl=en
 
 id probably-significant
 title Anyone Using Google App Engine?
