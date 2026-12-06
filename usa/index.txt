@@ -1,0 +1,50 @@
+★ ★ ★
+
+Key Documents of the United States
+==================================
+
+Founding documents as plain text, made for reading, citing, parsing, and linking.
+
+Each document here is a single plain text file written in Scroll. The words come straight from the National Archives. Nothing is paraphrased and nothing is left out. You can read them in a browser, and you can also open the source, copy it, and build on it.
+
+Why Scroll?
+===========
+
+Readable. Every file builds to a clean web page and a plain text file, with print styles included.
+
+Citable. Every article, section, and amendment has a stable link. For example, the First Amendment lives at constitution.html#amendment1 and the Second Article's first Section at constitution.html#article2section1.
+ https://breck.lol/usa/constitution.html#amendment1 constitution.html#amendment1
+ https://breck.lol/usa/constitution.html#article2section1 constitution.html#article2section1
+
+Parseable. The structure is just headings and paragraphs. In the Constitution, a line starting with ## is an Article, ### is a Section or an Amendment, and #### is a Section of an Amendment. There is nothing else to untangle.
+
+Remixable. The text is in the public domain. Fork a file, change the style, annotate it, translate it, or turn it into something new.
+
+Linkable. Plain files and plain anchors mean any app, newsletter, or classroom can point straight at the exact clause it means.
+
+The documents
+=============
+
+The Constitution of the United States
+=====================================
+09/17/1787
+https://breck.lol/usa/constitution.html
+
+The Declaration of Independence
+===============================
+07/04/1776
+https://breck.lol/usa/declarationOfIndependence.html
+
+Add another
+===========
+
+Drop a new .scroll file in this folder and give it a line that says tags All. It will appear on this page the next time you run scroll build.
+
+Sources
+=======
+
+The texts are transcriptions published by the National Archives.
+ https://www.archives.gov/founding-docs National Archives
+
+Every line of this page is itself a Scroll file. Read the source of this page on GitHub.
+ https://github.com/breck7/breck.lol/blob/main/usa/readme.scroll Read the source of this page on GitHub
