@@ -1,0 +1,275 @@
+importOnly
+
+// Shared look for every page in /usa: parchment, ink navy, Old Glory red.
+
+<link rel="stylesheet" type="text/css" href="../.gazette.css">
+<link rel="stylesheet" type="text/css" href="../.scroll.css">
+
+font "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif
+
+css
+ :root {
+  --scrollColorBackground: #f6f0e1;
+  --scrollColorText: #1d2333;
+  --scrollColorLink: #1f2d5c;
+  --scrollColorSubdued: #6a6556;
+  --scrollSurfaceRgb: 214, 203, 176;
+  --scrollPrimaryRgb: 31, 45, 92;
+  --scrollFontPrimary: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --scrollBaseFontSize: 20px;
+  --usaRed: #a4262c;
+  --usaNavy: #1f2d5c;
+  --usaInk: #1d2333;
+  --usaPaper: #f6f0e1;
+  --usaRule: #cdbf99;
+ }
+ html {
+  background-color: var(--usaPaper);
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, #fcf9f0 0%, rgba(252, 249, 240, 0) 70%);
+  background-attachment: fixed;
+  color: var(--usaInk);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+ }
+ body {
+  font-family: var(--scrollFontPrimary);
+  max-width: 100%;
+  overflow-x: hidden;
+  border-top: 6px solid var(--usaNavy);
+  box-shadow: inset 0 3px 0 0 var(--usaRed);
+  background: transparent;
+ }
+ .scrollContainerParser {
+  padding: 2.2rem 1.25rem 5rem;
+ }
+ h1, h2, h3, h4 { scroll-margin-top: 1.2rem; text-wrap: balance; }
+ [id] { scroll-margin-top: 1.2rem; }
+ /* Title block */
+ .kicker {
+  text-align: center;
+  color: var(--usaRed);
+  letter-spacing: 0.7em;
+  text-indent: 0.7em;
+  font-size: 0.78rem;
+  margin: 2.6rem 0 0.2rem;
+  line-height: 1;
+ }
+ h1.printTitleParser {
+  font-family: var(--scrollFontPrimary);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 7vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  text-align: center;
+  color: var(--usaNavy);
+  margin: 0.35rem 0 0.6rem;
+  text-wrap: balance;
+ }
+ h1.printTitleParser a { color: inherit; text-decoration: none; }
+ .dek {
+  text-align: center;
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--scrollColorSubdued);
+  max-width: 34em;
+  margin: 0 auto 2.4rem;
+  text-wrap: balance;
+ }
+ .dek::after {
+  content: "";
+  display: block;
+  width: 8rem;
+  height: 4px;
+  margin: 1.7rem auto 0;
+  border-top: 1px solid var(--usaRed);
+  border-bottom: 1px solid var(--usaNavy);
+ }
+ .crumb {
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0.2rem 0 0;
+ }
+ .crumb a { color: var(--scrollColorSubdued); text-decoration: none; border-bottom: 1px solid var(--usaRule); }
+ .crumb a:hover { color: var(--usaRed); border-color: var(--usaRed); }
+ /* Text */
+ .scrollParagraph {
+  text-align: left;
+  hyphens: none;
+  line-height: 1.72;
+  margin: 0 0 1.1em;
+ }
+ .scrollParagraph a, .sources a {
+  color: var(--usaNavy);
+  text-decoration-color: #9aa3c4;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+ }
+ a:hover { color: var(--usaRed); text-decoration-color: currentColor; }
+ a:focus-visible { outline: 2px solid var(--usaRed); outline-offset: 2px; }
+ .lead, .grievance, .note, .attest, .amendmentNote {
+ hyphens: none;
+ line-height: 1.72;
+ text-align: left;
+ margin-top: 0;
+ margin-bottom: 1.1em;
+ }
+ .lead::first-letter {
+  float: left;
+  font-size: 4.3em;
+  line-height: 0.82;
+  padding: 0.06em 0.09em 0 0;
+  color: var(--usaRed);
+  font-weight: 400;
+ }
+ .dateline {
+  text-align: center;
+  font-variant-caps: all-small-caps;
+  font-feature-settings: "smcp", "c2sc";
+  letter-spacing: 0.2em;
+  font-size: 1.12rem;
+  color: var(--usaRed);
+  margin: 0 0 1.6rem;
+ }
+ .grievance {
+  border-left: 2px solid var(--usaRule);
+  padding-left: 1em;
+  margin-left: 0.1em;
+  margin-bottom: 0.85em;
+ }
+ .grievance:hover { border-left-color: var(--usaRed); }
+ /* Headings inside the document */
+ .scrollSection h2.scrollParagraph {
+  font-family: var(--scrollFontPrimary);
+  font-weight: 400;
+  font-variant-caps: all-small-caps;
+  font-feature-settings: "smcp", "c2sc";
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--usaNavy);
+  margin: 3.6rem 0 1.4rem;
+  padding-top: 1.1rem;
+  position: relative;
+ }
+ .scrollSection h2.scrollParagraph::before {
+  content: "★";
+  display: block;
+  color: var(--usaRed);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  margin-bottom: 0.55rem;
+ }
+ .scrollSection h3.scrollParagraph {
+  font-family: var(--scrollFontPrimary);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
+  text-align: left;
+  color: var(--usaRed);
+  margin: 2rem 0 0.5rem;
+ }
+ .scrollSection h4.scrollParagraph {
+  font-family: var(--scrollFontPrimary);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1rem;
+  text-align: left;
+  color: var(--usaRed);
+  margin: 1.4rem 0 0.4rem;
+ }
+ .amendmentMeta {
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  color: var(--scrollColorSubdued);
+  text-align: center;
+  margin: -0.7rem 0 1.3rem;
+ }
+ .amendmentNote {
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--scrollColorSubdued);
+  margin-top: -0.3em;
+ }
+ .note {
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--scrollColorSubdued);
+  border-top: 1px solid var(--usaRule);
+  border-bottom: 1px solid var(--usaRule);
+  padding: 0.7em 0;
+  margin: 0 0 2rem;
+ }
+ .attest { font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+ .president {
+  text-align: center;
+  margin: 1.6rem 0 0.3rem;
+  font-size: 1.15rem;
+ }
+ .presidentTitle { text-align: center; font-style: italic; color: var(--scrollColorSubdued); margin-top: 0; }
+ /* Lists: contents and signers */
+ .scrollColumns { margin: 0 0 1.4rem; column-gap: 2rem; column-width: 11.5rem !important; column-count: auto !important; max-width: none !important; }
+ .scrollColumns:has(.scrollSnippetContainer) { column-width: auto !important; column-count: 1 !important; }
+ .scrollColumns ul:has(li.toc) { break-inside: auto; }
+ .scrollColumns .scrollSection { break-after: avoid; }
+ .scrollColumns ul { break-inside: avoid; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+ .scrollColumns li { line-height: 1.55; padding: 0.04em 0; }
+ .scrollColumns h3.scrollParagraph { margin-top: 0.4rem; font-style: normal; font-variant-caps: all-small-caps; letter-spacing: 0.14em; font-size: 1.05rem; border-bottom: 1px solid var(--usaRule); padding-bottom: 0.2em; }
+ .scrollColumns a { text-decoration: none; }
+ .toc li { padding: 0.1em 0; }
+ .toc li a { display: inline; }
+ .toc li small { color: var(--scrollColorSubdued); font-size: 0.85em; }
+ /* Index cards */
+ .docCards .scrollColumns, .scrollSnippetContainer { break-inside: avoid; }
+ .scrollSnippetContainer {
+  background: rgba(255, 253, 246, 0.72);
+  border: 1px solid var(--usaRule);
+  border-top: 3px solid var(--usaNavy);
+  border-radius: 2px;
+  padding: 0.4rem 1.4rem 1.2rem;
+  margin: 0 0 1.4rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 8px 24px -16px rgba(31,45,92,0.35);
+ }
+ .scrollSnippetContainer:nth-child(even) { border-top-color: var(--usaRed); }
+ .scrollSnippetContainer h1.printTitleParser { font-size: 1.75rem; margin-top: 0.8rem; }
+ .scrollSnippetContainer .kicker { margin-top: 1.2rem; }
+ .scrollSnippetContainer .dek { font-size: 1.02rem; margin-bottom: 1rem; }
+ .scrollSnippetContainer .dek::after { display: none; }
+ .scrollSnippetContainer .dek { text-align: center; }
+ .scrollContinueReadingLink { display: block; text-align: center; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; color: var(--usaRed); text-decoration: none; border-top: 1px solid var(--usaRule); padding-top: 0.9rem; }
+ .scrollContinueReadingLink:hover { text-decoration: underline; }
+ .scrollContinueReadingLink::after { content: " →"; }
+ .sources {
+  color: var(--scrollColorSubdued);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 1.4em 0 0;
+  text-align: center;
+ }
+ .toTop {
+  position: fixed; right: 1rem; bottom: 1rem;
+  background: var(--usaNavy); color: #fff; text-decoration: none;
+  font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.55em 0.9em; border-radius: 2px; opacity: 0.88;
+  box-shadow: 0 6px 18px -8px rgba(0,0,0,0.5);
+ }
+ .toTop:hover { background: var(--usaRed); color: #fff; opacity: 1; }
+ ::selection { background: #e6d9b5; color: var(--usaInk); }
+ @media (max-width: 640px) {
+  :root { --scrollBaseFontSize: 18px; }
+  .scrollContainerParser { padding: 1.4rem 1.05rem 4rem; }
+  .kicker { letter-spacing: 0.5em; text-indent: 0.5em; margin-top: 2.2rem; }
+  .scrollSection h2.scrollParagraph { font-size: 1.3rem; letter-spacing: 0.14em; }
+  .lead::first-letter { font-size: 3.8em; }
+ }
+ @media print {
+  html { background: #fff; }
+  body { border: 0; box-shadow: none; }
+  .toTop, .abstractIconButtonParser { display: none !important; }
+  .scrollContainerParser { max-width: none !important; }
+ }
