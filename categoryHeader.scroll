@@ -1,6 +1,6 @@
 importOnly
 description Posts on this blog categorized in CAT_TITLE.
-openGraphImage screenshot.png
+openGraphImage og.png
 title Breck's Blog - CAT_TITLE Posts
 linkTitle CAT_TITLE
 
