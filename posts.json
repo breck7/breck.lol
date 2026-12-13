@@ -10,6 +10,16 @@
     "minutes": 0.6
   },
   {
+    "date": "12/13/2026",
+    "year": 2026,
+    "title": "The Ten Commandments (for Agents)",
+    "permalink": "commandments.html",
+    "authors": "Breck Yunits",
+    "tags": "All Programming",
+    "wordCount": 168,
+    "minutes": 0.8
+  },
+  {
     "date": "11/05/2026",
     "year": 2026,
     "title": "Launchation",

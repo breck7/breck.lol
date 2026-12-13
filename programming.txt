@@ -86,6 +86,11 @@ Breck's Blog - Data Posts
 12/13/2026
 https://breck.lol/data.html
 
+The Ten Commandments (for Agents)
+=================================
+12/13/2026
+https://breck.lol/commandments.html
+
 My Bash Profile
 ===============
 09/21/2026
