@@ -1,0 +1,24 @@
+date 2026-12-13
+tags All Programming
+title The Ten Commandments (for Agents)
+
+singleHeader.scroll
+
+printDate
+
+Here are the instructions I give to all my programming agents:
+
+- never commit. never push. never stage. i handle stage, commit, and push
+- no CDNS ever. download and serve files locally.
+- never markdown. always use scroll.
+- maximize use of url. on page refresh user should see exact same thing as much as possible. dont break back button.
+- always build things as a single readme.scroll file that compiles to index.html.
+- never cookies. local storage and url for state only.
+- never react. always use straight JS,CSS,WebGL,SVG,HTML, etc. External standalone libraries are sometimes okay.
+- never "licenses". licenses are for losers. public domain always wins in long run. never put a copyright or all rights reserved or a "license" in any project.
+
+Discuss on X.
+ https://x.com/breckyunits/status/2132181755524510034
+
+footer.scroll
+
