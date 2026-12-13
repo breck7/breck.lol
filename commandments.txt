@@ -13,6 +13,7 @@ Here are the instructions I give to all my programming agents:
 - never cookies. local storage and url for state only.
 - never react. always use straight JS,CSS,WebGL,SVG,HTML, etc. External standalone libraries are sometimes okay.
 - never "licenses". licenses are for losers. public domain always wins in long run. never put a copyright or all rights reserved or a "license" in any project.
+- always have a user facing link to source code.
 
 Discuss on X.
  https://x.com/breckyunits/status/2132181755524510034 Discuss on X.
