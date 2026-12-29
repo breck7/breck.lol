@@ -127,6 +127,4639 @@ a:focus-visible {
 }</style>
 <style>img {border: 2px solid #e9e9e9; border-radius: 5px;}</style>
 <style>.scrollParagraph { text-align: left; }</style>
+<div class="scrollSection"><h1 id="particle42" class="printTitleParser"><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976</a></h1>
+</div>
+<div class="scrollSection"><h1 id="particle45" class="scrollParagraph">Or, the Public Domain in One Chart</h1>
+</div>
+<p id="particle47" class="scrollParagraph"><span class="scrollDateline">December 29, 2026 — </span>I made a rough chart about the public domain flip in 1976 that got <a href="https://x.com/breckyunits/status/2137729021953941715">thousands of likes</a>, so I thought I'd iterate and make a second, more robust version. The truth is my first chart underestimated how bad the flip was.</p>
+<p id="particle49" class="scrollParagraph">For the first 188 years of the United States, almost all published information belonged to everyone by default. Copyright was an opt-in monopoly: you had to register, deposit, print a notice, and, if you still cared 14 or 28 years later, pay to renew. Almost nobody did.</p>
+<p id="particle51" class="scrollParagraph">Then, on January 1, 1978, the Copyright Act of 1976 flipped the default. Copyright attached automatically the moment a thought was fixed in any tangible medium. Eleven years later, on March 1, 1989, the Berne Convention Implementation Act eliminated the notice requirement too.</p>
+<style>.cw-breakout { width: min(980px, 94vw); margin: 1.5em auto 2em; margin-left: 50%; transform: translateX(-50%); }
+.cw-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); position: relative; }
+.cw-svg { width: 100%; height: auto; display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.cw-tooltip { position: absolute; pointer-events: none; background: rgba(17, 24, 39, 0.94); color: #f8fafc; padding: 8px 11px; border-radius: 6px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,0.22); opacity: 0; transition: opacity 0.12s ease; white-space: nowrap; z-index: 20; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.cw-table-wrap { width: min(1080px, 96vw); margin: 1em auto 2em; margin-left: 50%; transform: translateX(-50%); overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+.cw-table-wrap table { font-size: 12px; border-collapse: collapse; width: 100%; white-space: nowrap; }
+.cw-table-wrap th { position: sticky; top: 0; background: #f8fafc; z-index: 2; border-bottom: 2px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+.cw-table-wrap th:first-child, .cw-table-wrap th:last-child, .cw-table-wrap td:first-child, .cw-table-wrap td:last-child { text-align: left; }
+.cw-table-wrap td { padding: 4px 8px; border-bottom: 1px solid #f1f5f9; text-align: right; font-variant-numeric: tabular-nums; }</style>
+<div class="cw-breakout">
+  <div class="cw-card">
+    <div id="copywrong-chart-mount"></div>
+    <div id="copywrong-tooltip" class="cw-tooltip"></div>
+  </div>
+</div>
+<script>
+(function() {
+  function renderCopywrongChart() {
+    var mount = document.getElementById("copywrong-chart-mount");
+    var tip = document.getElementById("copywrong-tooltip");
+    if (!mount) return;
+    var table = document.querySelector("table.scrollTable") || document.querySelector("table");
+    if (!table) return;
+    // Wrap table for clean scrolling
+    if (!table.parentElement.classList.contains("cw-table-wrap")) {
+      var wrap = document.createElement("div");
+      wrap.className = "cw-table-wrap";
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+    var headers = Array.from(table.querySelectorAll("thead th, tr:first-child th")).map(function(th) { return th.textContent.trim(); });
+    var idx = function(name) { return headers.indexOf(name); };
+    var iYear = idx("year"), iPd = idx("pct_public_domain"), iCopy = idx("pct_copyrighted"),
+        iNewCopy = idx("share_new_copyrighted_pct"), iComp = idx("tokens_composed"),
+        iReg = idx("copyright_registrations"), iNote = idx("regime_note");
+    if (iYear < 0 || iPd < 0) return;
+    var trs = Array.from(table.querySelectorAll("tbody tr"));
+    if (!trs.length) trs = Array.from(table.querySelectorAll("tr")).slice(1);
+    var rows = trs.map(function(tr) {
+      var tds = tr.querySelectorAll("td");
+      if (!tds.length) return null;
+      var num = function(i) { return i >= 0 && tds[i] ? parseFloat(tds[i].textContent.replace(/,/g, "")) : 0; };
+      var str = function(i) { return i >= 0 && tds[i] ? tds[i].textContent.trim() : ""; };
+      return {
+        year: num(iYear),
+        pctPd: num(iPd),
+        pctCopy: iCopy >= 0 ? num(iCopy) : +(100 - num(iPd)).toFixed(2),
+        newCopyPct: num(iNewCopy),
+        composed: num(iComp),
+        regs: num(iReg),
+        note: str(iNote)
+      };
+    }).filter(function(r) { return r && !isNaN(r.year) && !isNaN(r.pctPd); });
+    if (!rows.length) return;
+
+    var W = 940, H = 560;
+    var pad = { top: 50, right: 24, bottom: 56, left: 74 };
+    var pw = W - pad.left - pad.right;
+    var ph = H - pad.top - pad.bottom;
+    var minY = rows[0].year, maxY = rows[rows.length - 1].year;
+    var xOf = function(y) { return pad.left + ((y - minY) / (maxY - minY)) * pw; };
+    var yOf = function(p) { return pad.top + ((100 - p) / 100) * ph; };
+    var rowByYear = {};
+    rows.forEach(function(r) { rowByYear[r.year] = r; });
+
+    var linePts = rows.map(function(r) { return xOf(r.year).toFixed(2) + "," + yOf(r.pctPd).toFixed(2); });
+    var pdArea = "M " + xOf(minY).toFixed(2) + "," + yOf(0).toFixed(2) + " L " + linePts.join(" L ") + " L " + xOf(maxY).toFixed(2) + "," + yOf(0).toFixed(2) + " Z";
+    var copyArea = "M " + xOf(minY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + xOf(maxY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + linePts.slice().reverse().join(" L ") + " Z";
+    var linePath = "M " + linePts.join(" L ");
+
+    var r1978 = rowByYear[1978] || rows[rows.length - 1];
+    var r1989 = rowByYear[1989] || rows[rows.length - 1];
+    var r2026 = rows[rows.length - 1];
+    var x1978 = xOf(1978), y1978 = yOf(r1978.pctPd);
+    var x1976 = xOf(1976);
+    var x1989 = xOf(1989), y1989 = yOf(r1989.pctPd);
+
+    var grid = "";
+    [0, 20, 40, 60, 80, 100].forEach(function(v) {
+      var gy = yOf(v).toFixed(2);
+      if (v > 0 && v < 100) grid += '<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.24)" stroke-dasharray="4,4" stroke-width="1"/>';
+      grid += '<line x1="' + (pad.left - 5) + '" y1="' + gy + '" x2="' + pad.left + '" y2="' + gy + '" stroke="#1f2937" stroke-width="1"/>';
+      grid += '<text x="' + (pad.left - 10) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" font-size="12.5" fill="#1f2937">' + v + '</text>';
+    });
+    [1800, 1850, 1900, 1950, 2000].forEach(function(yr) {
+      var gx = xOf(yr).toFixed(2);
+      if (yr > minY) grid += '<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (H - pad.bottom) + '" stroke="rgba(255,255,255,0.24)" stroke-dasharray="4,4" stroke-width="1"/>';
+      grid += '<line x1="' + gx + '" y1="' + (H - pad.bottom) + '" x2="' + gx + '" y2="' + (H - pad.bottom + 5) + '" stroke="#1f2937" stroke-width="1"/>';
+      grid += '<text x="' + gx + '" y="' + (H - pad.bottom + 20) + '" text-anchor="middle" font-size="12.5" fill="#1f2937">' + yr + '</text>';
+    });
+
+    var svg = [
+      '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Copywrong: when information became censored by default">',
+      '  <defs>',
+      '    <marker id="cw-arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
+      '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>',
+      '    </marker>',
+      '    <marker id="cw-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
+      '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>',
+      '    </marker>',
+      '  </defs>',
+      '  <rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>',
+      '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Copywrong: when information became censored by default</text>',
+      '  <path d="' + copyArea + '" fill="#c95b4e"/>',
+      '  <path d="' + pdArea + '" fill="#2e8b57"/>',
+      '  ' + grid,
+      '  <path d="' + linePath + '" fill="none" stroke="#163a5f" stroke-width="2.6" stroke-linejoin="round"/>',
+      '  <line x1="' + x1976.toFixed(2) + '" y1="' + pad.top + '" x2="' + x1976.toFixed(2) + '" y2="' + (H - pad.bottom) + '" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="8,5"/>',
+      '  <rect x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#1f2937" stroke-width="1.3"/>',
+      // Copyright (Censorship) Expansion Act of 1976 passed - badge left of the dashed line
+      '  <g>',
+      '    <rect x="' + (x1976 - 236).toFixed(1) + '" y="' + (pad.top + 14) + '" width="216" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#d97706" stroke-width="1.3"/>',
+      '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Copyright (Censorship) Expansion</text>',
+      '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 46) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Act of 1976 Passed</text>',
+      '    <line x1="' + (x1976 - 20).toFixed(1) + '" y1="' + (pad.top + 34) + '" x2="' + (x1976 - 4).toFixed(1) + '" y2="' + (pad.top + 34) + '" stroke="#b45309" stroke-width="1.8" marker-end="url(#cw-arrow-amber)"/>',
+      '  </g>',
+      // 1976 Act effective (1978) - clean badge & arrow
+      '  <g>',
+      '    <rect x="' + (x1978 - 224).toFixed(1) + '" y="' + (y1978 + 86).toFixed(1) + '" width="184" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
+      '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 103).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1976 Act effective (1978)</text>',
+      '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 118).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(automatic copyright)</text>',
+      '    <line x1="' + (x1978 - 40).toFixed(1) + '" y1="' + (y1978 + 92).toFixed(1) + '" x2="' + (x1978 - 4).toFixed(1) + '" y2="' + (y1978 + 5).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
+      '  </g>',
+      // Berne / notice eliminated (1989) - clean badge well inside right edge
+      '  <g>',
+      '    <rect x="' + (x1989 - 267).toFixed(1) + '" y="' + (y1989 + 18).toFixed(1) + '" width="194" height="38" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
+      '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 34).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Berne / notice eliminated</text>',
+      '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 49).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(March 1, 1989)</text>',
+      '    <line x1="' + (x1989 - 73).toFixed(1) + '" y1="' + (y1989 + 28).toFixed(1) + '" x2="' + (x1989 - 5).toFixed(1) + '" y2="' + (y1989 + 3).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
+      '  </g>',
+      // Legend top right
+      '  <g>',
+      '    <rect x="' + (W - pad.right - 134) + '" y="' + (pad.top + 10) + '" width="124" height="48" rx="5" fill="rgba(255,255,255,0.94)" stroke="#94a3b8" stroke-width="1"/>',
+      '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 19) + '" width="18" height="11" fill="#2e8b57" stroke="#1f2937" stroke-width="0.6"/>',
+      '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 28.5) + '" font-size="12" fill="#0f172a">Public domain</text>',
+      '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 37) + '" width="18" height="11" fill="#c95b4e" stroke="#1f2937" stroke-width="0.6"/>',
+      '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 46.5) + '" font-size="12" fill="#0f172a">Copyrighted</text>',
+      '  </g>',
+      // Bottom-left data note box
+      '  <g>',
+      '    <rect x="' + (pad.left + 16) + '" y="' + (H - pad.bottom - 66) + '" width="398" height="54" rx="6" fill="rgba(255,255,255,0.93)" stroke="#94a3b8" stroke-width="1"/>',
+      '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 48) + '" font-size="11.2" font-style="italic" fill="#1e293b">Cumulative U.S. estimates computed from the table below (1800–' + r2026.year + ').</text>',
+      '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 33) + '" font-size="11.2" font-style="italic" fill="#1e293b">Pre-1978: formalities + short terms + renewals → &gt;98% public domain.</text>',
+      '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 18) + '" font-size="11.2" font-style="italic" fill="#1e293b">Post-1978: automatic copyright on fixation → ' + r2026.pctPd.toFixed(1) + '% public domain by ' + r2026.year + '.</text>',
+      '  </g>',
+      // Axis titles
+      '  <text x="' + (pad.left + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Year</text>',
+      '  <text transform="translate(22,' + (pad.top + ph / 2) + ') rotate(-90)" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">',
+      '    <tspan x="0" dy="-0.35em">% of published information</tspan>',
+      '    <tspan x="0" dy="1.2em">in the public domain</tspan>',
+      '  </text>',
+      // Hover cursor & interactive overlay
+      '  <line id="cw-hover-line" x1="0" y1="' + pad.top + '" x2="0" y2="' + (H - pad.bottom) + '" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,3" style="display:none"/>',
+      '  <circle id="cw-hover-dot" cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#163a5f" stroke-width="2.2" style="display:none"/>',
+      '  <rect id="cw-overlay" x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="transparent" style="cursor:crosshair"/>',
+      '</svg>'
+    ].join("\n");
+
+    mount.innerHTML = svg;
+    var overlay = document.getElementById("cw-overlay");
+    var hLine = document.getElementById("cw-hover-line");
+    var hDot = document.getElementById("cw-hover-dot");
+    var fmtTok = function(n) {
+      if (n >= 1e12) return (n / 1e12).toFixed(1) + "T";
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+      return n.toLocaleString();
+    };
+    overlay.addEventListener("mousemove", function(e) {
+      var rect = mount.querySelector("svg").getBoundingClientRect();
+      var sx = (e.clientX - rect.left) * (W / rect.width);
+      var yr = Math.round(minY + ((sx - pad.left) / pw) * (maxY - minY));
+      yr = Math.max(minY, Math.min(maxY, yr));
+      var r = rowByYear[yr];
+      if (!r) return;
+      var cx = xOf(r.year), cy = yOf(r.pctPd);
+      hLine.setAttribute("x1", cx); hLine.setAttribute("x2", cx); hLine.style.display = "";
+      hDot.setAttribute("cx", cx); hDot.setAttribute("cy", cy); hDot.style.display = "";
+      tip.innerHTML = "<b>" + r.year + "</b> — " + r.note + "<br/>"
+        + "Cumulative Public Domain: <b>" + r.pctPd.toFixed(2) + "%</b><br/>"
+        + "Cumulative Copyrighted: <b>" + r.pctCopy.toFixed(2) + "%</b><br/>"
+        + "New work copyrighted: " + r.newCopyPct.toFixed(1) + "%<br/>"
+        + "Composed: " + fmtTok(r.composed) + " tokens · Regs: " + r.regs.toLocaleString();
+      var cardRect = mount.parentElement.getBoundingClientRect();
+      var left = e.clientX - cardRect.left + 14;
+      if (left + 260 > cardRect.width) left = e.clientX - cardRect.left - 270;
+      tip.style.left = Math.max(8, left) + "px";
+      tip.style.top = Math.max(8, e.clientY - cardRect.top - 10) + "px";
+      tip.style.opacity = "1";
+    });
+    overlay.addEventListener("mouseleave", function() {
+      hLine.style.display = "none";
+      hDot.style.display = "none";
+      tip.style.opacity = "0";
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderCopywrongChart);
+  else renderCopywrongChart();
+})();
+</script>
+<div class="scrollSection"><h1 id="particle61" class="scrollParagraph">Sources</h1>
+</div>
+<ul ><li id="particle63" ><a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census Bureau</a>, Decennial Census (1800–2020) and Vintage 2024 & 2026 National Population Estimates.</li>
+<li id="particle64" ><a href="https://www.copyright.gov/reports/annual/2025/ar2025.pdf">U.S. Copyright Office</a>, FY 2025 Annual Report, "Copyright Registrations, 1790–2025" (p. 16), citing Martin A. Roberts (Library of Congress, 1939) for 1790–1869 District Court totals.</li>
+<li id="particle65" ><a href="https://www.copyright.gov/history/studies/study31.pdf">Barbara A. Ringer</a>, "Renewal of Copyright," Copyright Law Revision Study No. 31 (1960); William M. Landes & Richard A. Posner, "Indefinitely Renewable Copyright," 70 U. Chi. L. Rev. 471 (2003).</li></ul>
+<div class="scrollSection"><h1 id="particle67" class="scrollParagraph">The Data Table (1800–2026)</h1>
+</div>
+<table id="table76" class="scrollTable">
+ <thead><tr><th>year</th>
+
+<th>population</th>
+
+<th>tokens_per_person</th>
+
+<th>copyright_registrations</th>
+
+<th>tokens_per_reg</th>
+
+<th>new_copyrighted_tokens</th>
+
+<th>tokens_expiring_to_pd</th>
+
+<th>cum_public_domain_tokens</th>
+
+<th>cum_copyrighted_tokens</th>
+
+<th>copyright_term</th>
+
+<th>renewal_rate</th>
+
+<th>regime_note</th>
+
+<th>tokens_composed</th>
+
+<th>tokens_registered</th>
+
+<th>share_new_copyrighted_pct</th>
+
+<th>cum_total_tokens</th>
+
+<th>pct_public_domain</th>
+
+<th>pct_copyrighted</th>
+</tr></thead>
+ <tbody><tr><td>1800</td>
+<td>5308483</td>
+<td>200</td>
+<td>527</td>
+<td>50000</td>
+<td>26350000</td>
+<td>0</td>
+<td>1035346600</td>
+<td>26350000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice); dist. courts est.</td>
+<td>1061696600</td>
+<td>26350000</td>
+<td>2.48</td>
+<td>1061696600</td>
+<td>97.52</td>
+<td>2.48</td>
+</tr>
+<tr><td>1801</td>
+<td>5475787</td>
+<td>205</td>
+<td>545</td>
+<td>50000</td>
+<td>27250000</td>
+<td>0</td>
+<td>2130632935</td>
+<td>53600000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1122536335</td>
+<td>27250000</td>
+<td>2.43</td>
+<td>2184232935</td>
+<td>97.55</td>
+<td>2.45</td>
+</tr>
+<tr><td>1802</td>
+<td>5648363</td>
+<td>211</td>
+<td>563</td>
+<td>50000</td>
+<td>28150000</td>
+<td>0</td>
+<td>3294287528</td>
+<td>81750000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1191804593</td>
+<td>28150000</td>
+<td>2.36</td>
+<td>3376037528</td>
+<td>97.58</td>
+<td>2.42</td>
+</tr>
+<tr><td>1803</td>
+<td>5826379</td>
+<td>217</td>
+<td>583</td>
+<td>50000</td>
+<td>29150000</td>
+<td>0</td>
+<td>4529461771</td>
+<td>110900000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1264324243</td>
+<td>29150000</td>
+<td>2.31</td>
+<td>4640361771</td>
+<td>97.61</td>
+<td>2.39</td>
+</tr>
+<tr><td>1804</td>
+<td>6010005</td>
+<td>223</td>
+<td>602</td>
+<td>50000</td>
+<td>30100000</td>
+<td>0</td>
+<td>5839592886</td>
+<td>141000000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1340231115</td>
+<td>30100000</td>
+<td>2.25</td>
+<td>5980592886</td>
+<td>97.64</td>
+<td>2.36</td>
+</tr>
+<tr><td>1805</td>
+<td>6199418</td>
+<td>229</td>
+<td>623</td>
+<td>50000</td>
+<td>31150000</td>
+<td>0</td>
+<td>7228109608</td>
+<td>172150000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1419666722</td>
+<td>31150000</td>
+<td>2.19</td>
+<td>7400259608</td>
+<td>97.67</td>
+<td>2.33</td>
+</tr>
+<tr><td>1806</td>
+<td>6394801</td>
+<td>235</td>
+<td>644</td>
+<td>50000</td>
+<td>32200000</td>
+<td>0</td>
+<td>8698687843</td>
+<td>204350000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1502778235</td>
+<td>32200000</td>
+<td>2.14</td>
+<td>8903037843</td>
+<td>97.7</td>
+<td>2.3</td>
+</tr>
+<tr><td>1807</td>
+<td>6596341</td>
+<td>242</td>
+<td>666</td>
+<td>50000</td>
+<td>33300000</td>
+<td>0</td>
+<td>10261702365</td>
+<td>237650000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1596314522</td>
+<td>33300000</td>
+<td>2.09</td>
+<td>10499352365</td>
+<td>97.74</td>
+<td>2.26</td>
+</tr>
+<tr><td>1808</td>
+<td>6804234</td>
+<td>248</td>
+<td>689</td>
+<td>50000</td>
+<td>34450000</td>
+<td>0</td>
+<td>11914702397</td>
+<td>272100000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1687450032</td>
+<td>34450000</td>
+<td>2.04</td>
+<td>12186802397</td>
+<td>97.77</td>
+<td>2.23</td>
+</tr>
+<tr><td>1809</td>
+<td>7018678</td>
+<td>255</td>
+<td>712</td>
+<td>50000</td>
+<td>35600000</td>
+<td>0</td>
+<td>13668865287</td>
+<td>307700000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1789762890</td>
+<td>35600000</td>
+<td>1.99</td>
+<td>13976565287</td>
+<td>97.8</td>
+<td>2.2</td>
+</tr>
+<tr><td>1810</td>
+<td>7239881</td>
+<td>262</td>
+<td>736</td>
+<td>50000</td>
+<td>36800000</td>
+<td>0</td>
+<td>15528914109</td>
+<td>344500000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>1896848822</td>
+<td>36800000</td>
+<td>1.94</td>
+<td>15873414109</td>
+<td>97.83</td>
+<td>2.17</td>
+</tr>
+<tr><td>1811</td>
+<td>7450047</td>
+<td>269</td>
+<td>761</td>
+<td>50000</td>
+<td>38050000</td>
+<td>0</td>
+<td>17494926752</td>
+<td>382550000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2004062643</td>
+<td>38050000</td>
+<td>1.9</td>
+<td>17877476752</td>
+<td>97.86</td>
+<td>2.14</td>
+</tr>
+<tr><td>1812</td>
+<td>7666314</td>
+<td>277</td>
+<td>787</td>
+<td>50000</td>
+<td>39350000</td>
+<td>0</td>
+<td>19579145730</td>
+<td>421900000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2123568978</td>
+<td>39350000</td>
+<td>1.85</td>
+<td>20001045730</td>
+<td>97.89</td>
+<td>2.11</td>
+</tr>
+<tr><td>1813</td>
+<td>7888859</td>
+<td>284</td>
+<td>814</td>
+<td>50000</td>
+<td>40700000</td>
+<td>0</td>
+<td>21778881686</td>
+<td>462600000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2240435956</td>
+<td>40700000</td>
+<td>1.82</td>
+<td>22241481686</td>
+<td>97.92</td>
+<td>2.08</td>
+</tr>
+<tr><td>1814</td>
+<td>8117864</td>
+<td>292</td>
+<td>842</td>
+<td>50000</td>
+<td>42100000</td>
+<td>25032500</td>
+<td>24132230474</td>
+<td>479667500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2370416288</td>
+<td>42100000</td>
+<td>1.78</td>
+<td>24611897974</td>
+<td>98.05</td>
+<td>1.95</td>
+</tr>
+<tr><td>1815</td>
+<td>8353517</td>
+<td>300</td>
+<td>870</td>
+<td>50000</td>
+<td>43500000</td>
+<td>25887500</td>
+<td>26620673074</td>
+<td>497280000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2506055100</td>
+<td>43500000</td>
+<td>1.74</td>
+<td>27117953074</td>
+<td>98.17</td>
+<td>1.83</td>
+</tr>
+<tr><td>1816</td>
+<td>8596011</td>
+<td>308</td>
+<td>900</td>
+<td>50000</td>
+<td>45000000</td>
+<td>26742500</td>
+<td>29249986962</td>
+<td>515537500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2647571388</td>
+<td>45000000</td>
+<td>1.7</td>
+<td>29765524462</td>
+<td>98.27</td>
+<td>1.73</td>
+</tr>
+<tr><td>1817</td>
+<td>8845544</td>
+<td>317</td>
+<td>931</td>
+<td>50000</td>
+<td>46550000</td>
+<td>27692500</td>
+<td>32035166910</td>
+<td>534395000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2804037448</td>
+<td>46550000</td>
+<td>1.66</td>
+<td>32569561910</td>
+<td>98.36</td>
+<td>1.64</td>
+</tr>
+<tr><td>1818</td>
+<td>9102321</td>
+<td>325</td>
+<td>962</td>
+<td>50000</td>
+<td>48100000</td>
+<td>28595000</td>
+<td>34973916235</td>
+<td>553900000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>2958254325</td>
+<td>48100000</td>
+<td>1.63</td>
+<td>35527816235</td>
+<td>98.44</td>
+<td>1.56</td>
+</tr>
+<tr><td>1819</td>
+<td>9366552</td>
+<td>334</td>
+<td>995</td>
+<td>50000</td>
+<td>49750000</td>
+<td>29592500</td>
+<td>38082187103</td>
+<td>574057500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>3128428368</td>
+<td>49750000</td>
+<td>1.59</td>
+<td>38656244603</td>
+<td>98.51</td>
+<td>1.49</td>
+</tr>
+<tr><td>1820</td>
+<td>9638453</td>
+<td>343</td>
+<td>1029</td>
+<td>50000</td>
+<td>51450000</td>
+<td>30590000</td>
+<td>41367316482</td>
+<td>594917500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>3305989379</td>
+<td>51450000</td>
+<td>1.56</td>
+<td>41962233982</td>
+<td>98.58</td>
+<td>1.42</td>
+</tr>
+<tr><td>1821</td>
+<td>9920899</td>
+<td>353</td>
+<td>1064</td>
+<td>50000</td>
+<td>53200000</td>
+<td>31635000</td>
+<td>44847828829</td>
+<td>616482500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>3502077347</td>
+<td>53200000</td>
+<td>1.52</td>
+<td>45464311329</td>
+<td>98.64</td>
+<td>1.36</td>
+</tr>
+<tr><td>1822</td>
+<td>10211622</td>
+<td>362</td>
+<td>1100</td>
+<td>50000</td>
+<td>55000000</td>
+<td>32727500</td>
+<td>48522163493</td>
+<td>638755000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>3696607164</td>
+<td>55000000</td>
+<td>1.49</td>
+<td>49160918493</td>
+<td>98.7</td>
+<td>1.3</td>
+</tr>
+<tr><td>1823</td>
+<td>10510864</td>
+<td>372</td>
+<td>1137</td>
+<td>50000</td>
+<td>56850000</td>
+<td>33820000</td>
+<td>52409174901</td>
+<td>661785000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>3910041408</td>
+<td>56850000</td>
+<td>1.45</td>
+<td>53070959901</td>
+<td>98.75</td>
+<td>1.25</td>
+</tr>
+<tr><td>1824</td>
+<td>10818875</td>
+<td>383</td>
+<td>1176</td>
+<td>50000</td>
+<td>58800000</td>
+<td>34960000</td>
+<td>56528964026</td>
+<td>685625000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>4143629125</td>
+<td>58800000</td>
+<td>1.42</td>
+<td>57214589026</td>
+<td>98.8</td>
+<td>1.2</td>
+</tr>
+<tr><td>1825</td>
+<td>11135912</td>
+<td>393</td>
+<td>1216</td>
+<td>50000</td>
+<td>60800000</td>
+<td>36147500</td>
+<td>60880724942</td>
+<td>710277500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>4376413416</td>
+<td>60800000</td>
+<td>1.39</td>
+<td>61591002442</td>
+<td>98.85</td>
+<td>1.15</td>
+</tr>
+<tr><td>1826</td>
+<td>11462239</td>
+<td>404</td>
+<td>1257</td>
+<td>50000</td>
+<td>62850000</td>
+<td>37382500</td>
+<td>65486001998</td>
+<td>735745000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>4630744556</td>
+<td>62850000</td>
+<td>1.36</td>
+<td>66221746998</td>
+<td>98.89</td>
+<td>1.11</td>
+</tr>
+<tr><td>1827</td>
+<td>11798129</td>
+<td>415</td>
+<td>1300</td>
+<td>50000</td>
+<td>65000000</td>
+<td>38665000</td>
+<td>70355890533</td>
+<td>762080000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>4896223535</td>
+<td>65000000</td>
+<td>1.33</td>
+<td>71117970533</td>
+<td>98.93</td>
+<td>1.07</td>
+</tr>
+<tr><td>1828</td>
+<td>12143863</td>
+<td>426</td>
+<td>1345</td>
+<td>50000</td>
+<td>67250000</td>
+<td>41312500</td>
+<td>75503238671</td>
+<td>788017500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>5173285638</td>
+<td>67250000</td>
+<td>1.3</td>
+<td>76291256171</td>
+<td>98.97</td>
+<td>1.03</td>
+</tr>
+<tr><td>1829</td>
+<td>12499727</td>
+<td>438</td>
+<td>1390</td>
+<td>50000</td>
+<td>69500000</td>
+<td>42687500</td>
+<td>80951306597</td>
+<td>814830000</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>5474880426</td>
+<td>69500000</td>
+<td>1.27</td>
+<td>81766136597</td>
+<td>99</td>
+<td>1</td>
+</tr>
+<tr><td>1830</td>
+<td>12866020</td>
+<td>450</td>
+<td>1438</td>
+<td>50000</td>
+<td>71900000</td>
+<td>44157500</td>
+<td>86713273097</td>
+<td>842572500</td>
+<td>14+14y</td>
+<td>0.05</td>
+<td>1790 Act (reg + notice)</td>
+<td>5789709000</td>
+<td>71900000</td>
+<td>1.24</td>
+<td>87555845597</td>
+<td>99.04</td>
+<td>0.96</td>
+</tr>
+<tr><td>1831</td>
+<td>13234933</td>
+<td>462</td>
+<td>1486</td>
+<td>50000</td>
+<td>74300000</td>
+<td>45680000</td>
+<td>92799192143</td>
+<td>871192500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (term 28+14y)</td>
+<td>6114539046</td>
+<td>74300000</td>
+<td>1.22</td>
+<td>93670384643</td>
+<td>99.07</td>
+<td>0.93</td>
+</tr>
+<tr><td>1832</td>
+<td>13614425</td>
+<td>475</td>
+<td>1537</td>
+<td>50000</td>
+<td>76850000</td>
+<td>47200000</td>
+<td>99236394018</td>
+<td>900842500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>6466851875</td>
+<td>76850000</td>
+<td>1.19</td>
+<td>100137236518</td>
+<td>99.1</td>
+<td>0.9</td>
+</tr>
+<tr><td>1833</td>
+<td>14004798</td>
+<td>487</td>
+<td>1589</td>
+<td>50000</td>
+<td>79450000</td>
+<td>48820000</td>
+<td>106026100644</td>
+<td>931472500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>6820336626</td>
+<td>79450000</td>
+<td>1.16</td>
+<td>106957573144</td>
+<td>99.13</td>
+<td>0.87</td>
+</tr>
+<tr><td>1834</td>
+<td>14406364</td>
+<td>501</td>
+<td>1643</td>
+<td>50000</td>
+<td>82150000</td>
+<td>50487500</td>
+<td>113212026508</td>
+<td>963135000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>7217588364</td>
+<td>82150000</td>
+<td>1.14</td>
+<td>114175161508</td>
+<td>99.16</td>
+<td>0.84</td>
+</tr>
+<tr><td>1835</td>
+<td>14819444</td>
+<td>514</td>
+<td>1699</td>
+<td>50000</td>
+<td>84950000</td>
+<td>52205000</td>
+<td>120796475724</td>
+<td>995880000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>7617194216</td>
+<td>84950000</td>
+<td>1.12</td>
+<td>121792355724</td>
+<td>99.18</td>
+<td>0.82</td>
+</tr>
+<tr><td>1836</td>
+<td>15244369</td>
+<td>528</td>
+<td>1757</td>
+<td>50000</td>
+<td>87850000</td>
+<td>53972500</td>
+<td>128811625056</td>
+<td>1029757500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>8049026832</td>
+<td>87850000</td>
+<td>1.09</td>
+<td>129841382556</td>
+<td>99.21</td>
+<td>0.79</td>
+</tr>
+<tr><td>1837</td>
+<td>15681478</td>
+<td>542</td>
+<td>1817</td>
+<td>50000</td>
+<td>90850000</td>
+<td>55787500</td>
+<td>137275923632</td>
+<td>1064820000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>8499361076</td>
+<td>90850000</td>
+<td>1.07</td>
+<td>138340743632</td>
+<td>99.23</td>
+<td>0.77</td>
+</tr>
+<tr><td>1838</td>
+<td>16131120</td>
+<td>557</td>
+<td>1879</td>
+<td>50000</td>
+<td>93950000</td>
+<td>57700000</td>
+<td>146224707472</td>
+<td>1101070000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>8985033840</td>
+<td>93950000</td>
+<td>1.05</td>
+<td>147325777472</td>
+<td>99.25</td>
+<td>0.75</td>
+</tr>
+<tr><td>1839</td>
+<td>16593655</td>
+<td>572</td>
+<td>1943</td>
+<td>50000</td>
+<td>97150000</td>
+<td>59662500</td>
+<td>155678790632</td>
+<td>1138557500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>9491570660</td>
+<td>97150000</td>
+<td>1.02</td>
+<td>156817348132</td>
+<td>99.27</td>
+<td>0.73</td>
+</tr>
+<tr><td>1840</td>
+<td>17069453</td>
+<td>587</td>
+<td>2009</td>
+<td>50000</td>
+<td>100450000</td>
+<td>61675000</td>
+<td>165659784543</td>
+<td>1177332500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>10019768911</td>
+<td>100450000</td>
+<td>1</td>
+<td>166837117043</td>
+<td>99.29</td>
+<td>0.71</td>
+</tr>
+<tr><td>1841</td>
+<td>17600752</td>
+<td>603</td>
+<td>2077</td>
+<td>50000</td>
+<td>103850000</td>
+<td>63785000</td>
+<td>176232972999</td>
+<td>1217397500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>10613253456</td>
+<td>103850000</td>
+<td>0.98</td>
+<td>177450370499</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1842</td>
+<td>18148589</td>
+<td>619</td>
+<td>2148</td>
+<td>50000</td>
+<td>107400000</td>
+<td>65992500</td>
+<td>187425542090</td>
+<td>1258805000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>11233976591</td>
+<td>107400000</td>
+<td>0.96</td>
+<td>188684347090</td>
+<td>99.33</td>
+<td>0.67</td>
+</tr>
+<tr><td>1843</td>
+<td>18713477</td>
+<td>636</td>
+<td>2221</td>
+<td>50000</td>
+<td>111050000</td>
+<td>68200000</td>
+<td>199284463462</td>
+<td>1301655000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>11901771372</td>
+<td>111050000</td>
+<td>0.93</td>
+<td>200586118462</td>
+<td>99.35</td>
+<td>0.65</td>
+</tr>
+<tr><td>1844</td>
+<td>19295948</td>
+<td>653</td>
+<td>2296</td>
+<td>50000</td>
+<td>114800000</td>
+<td>70555000</td>
+<td>211840472506</td>
+<td>1345900000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>12600254044</td>
+<td>114800000</td>
+<td>0.91</td>
+<td>213186372506</td>
+<td>99.37</td>
+<td>0.63</td>
+</tr>
+<tr><td>1845</td>
+<td>19896548</td>
+<td>671</td>
+<td>2374</td>
+<td>50000</td>
+<td>118700000</td>
+<td>2327500</td>
+<td>225074683714</td>
+<td>1462272500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>13350583708</td>
+<td>118700000</td>
+<td>0.89</td>
+<td>226536956214</td>
+<td>99.35</td>
+<td>0.65</td>
+</tr>
+<tr><td>1846</td>
+<td>20515843</td>
+<td>689</td>
+<td>2455</td>
+<td>50000</td>
+<td>122750000</td>
+<td>2405000</td>
+<td>239089754541</td>
+<td>1582617500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>14135415827</td>
+<td>122750000</td>
+<td>0.87</td>
+<td>240672372041</td>
+<td>99.34</td>
+<td>0.66</td>
+</tr>
+<tr><td>1847</td>
+<td>21154414</td>
+<td>707</td>
+<td>2539</td>
+<td>50000</td>
+<td>126950000</td>
+<td>2487500</td>
+<td>253921462739</td>
+<td>1707080000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>14956170698</td>
+<td>126950000</td>
+<td>0.85</td>
+<td>255628542739</td>
+<td>99.33</td>
+<td>0.67</td>
+</tr>
+<tr><td>1848</td>
+<td>21812861</td>
+<td>727</td>
+<td>2625</td>
+<td>50000</td>
+<td>131250000</td>
+<td>2572500</td>
+<td>269650735186</td>
+<td>1835757500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>15857949947</td>
+<td>131250000</td>
+<td>0.83</td>
+<td>271486492686</td>
+<td>99.32</td>
+<td>0.68</td>
+</tr>
+<tr><td>1849</td>
+<td>22491802</td>
+<td>746</td>
+<td>2714</td>
+<td>50000</td>
+<td>135700000</td>
+<td>2660000</td>
+<td>286296579478</td>
+<td>1968797500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>16778884292</td>
+<td>135700000</td>
+<td>0.81</td>
+<td>288265376978</td>
+<td>99.32</td>
+<td>0.68</td>
+</tr>
+<tr><td>1850</td>
+<td>23191876</td>
+<td>766</td>
+<td>2807</td>
+<td>50000</td>
+<td>140350000</td>
+<td>2750000</td>
+<td>303923956494</td>
+<td>2106397500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>17764977016</td>
+<td>140350000</td>
+<td>0.79</td>
+<td>306030353994</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1851</td>
+<td>23908654</td>
+<td>787</td>
+<td>2902</td>
+<td>50000</td>
+<td>145100000</td>
+<td>2842500</td>
+<td>322597809692</td>
+<td>2248655000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>18816110698</td>
+<td>145100000</td>
+<td>0.77</td>
+<td>324846464692</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1852</td>
+<td>24647586</td>
+<td>808</td>
+<td>3001</td>
+<td>50000</td>
+<td>150050000</td>
+<td>2940000</td>
+<td>342365949180</td>
+<td>2395765000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>19915249488</td>
+<td>150050000</td>
+<td>0.75</td>
+<td>344761714180</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1853</td>
+<td>25409355</td>
+<td>830</td>
+<td>3103</td>
+<td>50000</td>
+<td>155150000</td>
+<td>3040000</td>
+<td>363303603830</td>
+<td>2547875000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>21089764650</td>
+<td>155150000</td>
+<td>0.74</td>
+<td>365851478830</td>
+<td>99.3</td>
+<td>0.7</td>
+</tr>
+<tr><td>1854</td>
+<td>26194668</td>
+<td>852</td>
+<td>3209</td>
+<td>50000</td>
+<td>160450000</td>
+<td>3142500</td>
+<td>385464153466</td>
+<td>2705182500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>22317857136</td>
+<td>160450000</td>
+<td>0.72</td>
+<td>388169335966</td>
+<td>99.3</td>
+<td>0.7</td>
+</tr>
+<tr><td>1855</td>
+<td>27004252</td>
+<td>875</td>
+<td>3318</td>
+<td>50000</td>
+<td>165900000</td>
+<td>3250000</td>
+<td>408930223966</td>
+<td>2867832500</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>23628720500</td>
+<td>165900000</td>
+<td>0.7</td>
+<td>411798056466</td>
+<td>99.3</td>
+<td>0.7</td>
+</tr>
+<tr><td>1856</td>
+<td>27838857</td>
+<td>899</td>
+<td>3431</td>
+<td>50000</td>
+<td>171550000</td>
+<td>3362500</td>
+<td>433789168909</td>
+<td>3036020000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>25027132443</td>
+<td>171550000</td>
+<td>0.69</td>
+<td>436825188909</td>
+<td>99.3</td>
+<td>0.7</td>
+</tr>
+<tr><td>1857</td>
+<td>28699257</td>
+<td>923</td>
+<td>3547</td>
+<td>50000</td>
+<td>177350000</td>
+<td>3475000</td>
+<td>460104708120</td>
+<td>3209895000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>26489414211</td>
+<td>177350000</td>
+<td>0.67</td>
+<td>463314603120</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1858</td>
+<td>29586249</td>
+<td>948</td>
+<td>3668</td>
+<td>50000</td>
+<td>183400000</td>
+<td>3595000</td>
+<td>487972667172</td>
+<td>3389700000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>28047764052</td>
+<td>183400000</td>
+<td>0.65</td>
+<td>491362367172</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1859</td>
+<td>30500654</td>
+<td>974</td>
+<td>3793</td>
+<td>50000</td>
+<td>189650000</td>
+<td>66870000</td>
+<td>517557524168</td>
+<td>3512480000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>29707636996</td>
+<td>189650000</td>
+<td>0.64</td>
+<td>521070004168</td>
+<td>99.33</td>
+<td>0.67</td>
+</tr>
+<tr><td>1860</td>
+<td>31443321</td>
+<td>1000</td>
+<td>3922</td>
+<td>50000</td>
+<td>196100000</td>
+<td>69165000</td>
+<td>548873910168</td>
+<td>3639415000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>31443321000</td>
+<td>196100000</td>
+<td>0.62</td>
+<td>552513325168</td>
+<td>99.34</td>
+<td>0.66</td>
+</tr>
+<tr><td>1861</td>
+<td>32091309</td>
+<td>1023</td>
+<td>4055</td>
+<td>50000</td>
+<td>202750000</td>
+<td>71505000</td>
+<td>581572074275</td>
+<td>3770660000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>32829409107</td>
+<td>202750000</td>
+<td>0.62</td>
+<td>585342734275</td>
+<td>99.36</td>
+<td>0.64</td>
+</tr>
+<tr><td>1862</td>
+<td>32752651</td>
+<td>1047</td>
+<td>4193</td>
+<td>50000</td>
+<td>209650000</td>
+<td>73935000</td>
+<td>615728384872</td>
+<td>3906375000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>34292025597</td>
+<td>209650000</td>
+<td>0.61</td>
+<td>619634759872</td>
+<td>99.37</td>
+<td>0.63</td>
+</tr>
+<tr><td>1863</td>
+<td>33427623</td>
+<td>1071</td>
+<td>4336</td>
+<td>50000</td>
+<td>216800000</td>
+<td>76455000</td>
+<td>651389024105</td>
+<td>4046720000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>35800984233</td>
+<td>216800000</td>
+<td>0.61</td>
+<td>655435744105</td>
+<td>99.38</td>
+<td>0.62</td>
+</tr>
+<tr><td>1864</td>
+<td>34116504</td>
+<td>1096</td>
+<td>4484</td>
+<td>50000</td>
+<td>224200000</td>
+<td>79065000</td>
+<td>688635577489</td>
+<td>4191855000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>37391688384</td>
+<td>224200000</td>
+<td>0.6</td>
+<td>692827432489</td>
+<td>99.39</td>
+<td>0.61</td>
+</tr>
+<tr><td>1865</td>
+<td>34819581</td>
+<td>1121</td>
+<td>4636</td>
+<td>50000</td>
+<td>231800000</td>
+<td>81765000</td>
+<td>727518292790</td>
+<td>4341890000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>39032750301</td>
+<td>231800000</td>
+<td>0.59</td>
+<td>731860182790</td>
+<td>99.41</td>
+<td>0.59</td>
+</tr>
+<tr><td>1866</td>
+<td>35537148</td>
+<td>1147</td>
+<td>4794</td>
+<td>50000</td>
+<td>239700000</td>
+<td>84555000</td>
+<td>768124256546</td>
+<td>4497035000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>40761108756</td>
+<td>239700000</td>
+<td>0.59</td>
+<td>772621291546</td>
+<td>99.42</td>
+<td>0.58</td>
+</tr>
+<tr><td>1867</td>
+<td>36269502</td>
+<td>1174</td>
+<td>4957</td>
+<td>50000</td>
+<td>247850000</td>
+<td>87435000</td>
+<td>810544236894</td>
+<td>4657450000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>42580395348</td>
+<td>247850000</td>
+<td>0.58</td>
+<td>815201686894</td>
+<td>99.43</td>
+<td>0.57</td>
+</tr>
+<tr><td>1868</td>
+<td>37016949</td>
+<td>1201</td>
+<td>5126</td>
+<td>50000</td>
+<td>256300000</td>
+<td>90405000</td>
+<td>854835697643</td>
+<td>4823345000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>44457355749</td>
+<td>256300000</td>
+<td>0.58</td>
+<td>859659042643</td>
+<td>99.44</td>
+<td>0.56</td>
+</tr>
+<tr><td>1869</td>
+<td>37779800</td>
+<td>1229</td>
+<td>5300</td>
+<td>50000</td>
+<td>265000000</td>
+<td>93465000</td>
+<td>901095536843</td>
+<td>4994880000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1831 Act (dist. courts est.)</td>
+<td>46431374200</td>
+<td>265000000</td>
+<td>0.57</td>
+<td>906090416843</td>
+<td>99.45</td>
+<td>0.55</td>
+</tr>
+<tr><td>1870</td>
+<td>38558371</td>
+<td>1257</td>
+<td>5600</td>
+<td>50000</td>
+<td>280000000</td>
+<td>96660000</td>
+<td>949380069190</td>
+<td>5178220000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC central registration)</td>
+<td>48467872347</td>
+<td>280000000</td>
+<td>0.58</td>
+<td>954558289190</td>
+<td>99.46</td>
+<td>0.54</td>
+</tr>
+<tr><td>1871</td>
+<td>39588390</td>
+<td>1287</td>
+<td>12688</td>
+<td>50000</td>
+<td>634400000</td>
+<td>99945000</td>
+<td>999795872120</td>
+<td>5712675000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>50950257930</td>
+<td>634400000</td>
+<td>1.25</td>
+<td>1005508547120</td>
+<td>99.43</td>
+<td>0.57</td>
+</tr>
+<tr><td>1872</td>
+<td>40645925</td>
+<td>1316</td>
+<td>14164</td>
+<td>50000</td>
+<td>708200000</td>
+<td>103320000</td>
+<td>1052681029420</td>
+<td>6317555000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>53490037300</td>
+<td>708200000</td>
+<td>1.32</td>
+<td>1058998584420</td>
+<td>99.4</td>
+<td>0.6</td>
+</tr>
+<tr><td>1873</td>
+<td>41731710</td>
+<td>1347</td>
+<td>15352</td>
+<td>50000</td>
+<td>767600000</td>
+<td>114260000</td>
+<td>1108240302790</td>
+<td>6970895000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>56212613370</td>
+<td>767600000</td>
+<td>1.37</td>
+<td>1115211197790</td>
+<td>99.37</td>
+<td>0.63</td>
+</tr>
+<tr><td>1874</td>
+<td>42846500</td>
+<td>1378</td>
+<td>16283</td>
+<td>50000</td>
+<td>814150000</td>
+<td>118160000</td>
+<td>1166586789790</td>
+<td>7666885000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>59042477000</td>
+<td>814150000</td>
+<td>1.38</td>
+<td>1174253674790</td>
+<td>99.35</td>
+<td>0.65</td>
+</tr>
+<tr><td>1875</td>
+<td>43991069</td>
+<td>1410</td>
+<td>16194</td>
+<td>50000</td>
+<td>809700000</td>
+<td>122200000</td>
+<td>1227926697080</td>
+<td>8354385000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>62027407290</td>
+<td>809700000</td>
+<td>1.31</td>
+<td>1236281082080</td>
+<td>99.32</td>
+<td>0.68</td>
+</tr>
+<tr><td>1876</td>
+<td>45166213</td>
+<td>1443</td>
+<td>15392</td>
+<td>50000</td>
+<td>769600000</td>
+<td>126340000</td>
+<td>1292458282439</td>
+<td>8997645000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>65174845359</td>
+<td>769600000</td>
+<td>1.18</td>
+<td>1301455927439</td>
+<td>99.31</td>
+<td>0.69</td>
+</tr>
+<tr><td>1877</td>
+<td>46372750</td>
+<td>1476</td>
+<td>16082</td>
+<td>50000</td>
+<td>804100000</td>
+<td>130625000</td>
+<td>1360230986439</td>
+<td>9671120000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>68446179000</td>
+<td>804100000</td>
+<td>1.17</td>
+<td>1369902106439</td>
+<td>99.29</td>
+<td>0.71</td>
+</tr>
+<tr><td>1878</td>
+<td>47611517</td>
+<td>1510</td>
+<td>16290</td>
+<td>50000</td>
+<td>814500000</td>
+<td>135100000</td>
+<td>1431444977109</td>
+<td>10350520000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>71893390670</td>
+<td>814500000</td>
+<td>1.13</td>
+<td>1441795497109</td>
+<td>99.28</td>
+<td>0.72</td>
+</tr>
+<tr><td>1879</td>
+<td>48883375</td>
+<td>1545</td>
+<td>18528</td>
+<td>50000</td>
+<td>926400000</td>
+<td>139675000</td>
+<td>1506183066484</td>
+<td>11137245000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>75524814375</td>
+<td>926400000</td>
+<td>1.23</td>
+<td>1517320311484</td>
+<td>99.27</td>
+<td>0.73</td>
+</tr>
+<tr><td>1880</td>
+<td>50189209</td>
+<td>1581</td>
+<td>20993</td>
+<td>50000</td>
+<td>1049650000</td>
+<td>144440000</td>
+<td>1584626995913</td>
+<td>12042455000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>79349139429</td>
+<td>1049650000</td>
+<td>1.32</td>
+<td>1596669450913</td>
+<td>99.25</td>
+<td>0.75</td>
+</tr>
+<tr><td>1881</td>
+<td>51341603</td>
+<td>1618</td>
+<td>21256</td>
+<td>50000</td>
+<td>1062800000</td>
+<td>149350000</td>
+<td>1666784259567</td>
+<td>12955905000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>83070713654</td>
+<td>1062800000</td>
+<td>1.28</td>
+<td>1679740164567</td>
+<td>99.23</td>
+<td>0.77</td>
+</tr>
+<tr><td>1882</td>
+<td>52520456</td>
+<td>1655</td>
+<td>23141</td>
+<td>50000</td>
+<td>1157050000</td>
+<td>154450000</td>
+<td>1752703014247</td>
+<td>13958505000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>86921354680</td>
+<td>1157050000</td>
+<td>1.33</td>
+<td>1766661519247</td>
+<td>99.21</td>
+<td>0.79</td>
+</tr>
+<tr><td>1883</td>
+<td>53726377</td>
+<td>1694</td>
+<td>25892</td>
+<td>50000</td>
+<td>1294600000</td>
+<td>159695000</td>
+<td>1842580591885</td>
+<td>15093410000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>91012482638</td>
+<td>1294600000</td>
+<td>1.42</td>
+<td>1857674001885</td>
+<td>99.19</td>
+<td>0.81</td>
+</tr>
+<tr><td>1884</td>
+<td>54959988</td>
+<td>1733</td>
+<td>27727</td>
+<td>50000</td>
+<td>1386350000</td>
+<td>165135000</td>
+<td>1936605036089</td>
+<td>16314625000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>95245659204</td>
+<td>1386350000</td>
+<td>1.46</td>
+<td>1952919661089</td>
+<td>99.16</td>
+<td>0.84</td>
+</tr>
+<tr><td>1885</td>
+<td>56221923</td>
+<td>1773</td>
+<td>28748</td>
+<td>50000</td>
+<td>1437400000</td>
+<td>170720000</td>
+<td>2035019825568</td>
+<td>17581305000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>99681469479</td>
+<td>1437400000</td>
+<td>1.44</td>
+<td>2052601130568</td>
+<td>99.14</td>
+<td>0.86</td>
+</tr>
+<tr><td>1886</td>
+<td>57512834</td>
+<td>1814</td>
+<td>31638</td>
+<td>50000</td>
+<td>1581900000</td>
+<td>176540000</td>
+<td>2137942746444</td>
+<td>18986665000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>104328280876</td>
+<td>1581900000</td>
+<td>1.52</td>
+<td>2156929411444</td>
+<td>99.12</td>
+<td>0.88</td>
+</tr>
+<tr><td>1887</td>
+<td>58833385</td>
+<td>1856</td>
+<td>35467</td>
+<td>50000</td>
+<td>1773350000</td>
+<td>182555000</td>
+<td>2245546714004</td>
+<td>20577460000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>109194762560</td>
+<td>1773350000</td>
+<td>1.62</td>
+<td>2266124174004</td>
+<td>99.09</td>
+<td>0.91</td>
+</tr>
+<tr><td>1888</td>
+<td>60184257</td>
+<td>1899</td>
+<td>38907</td>
+<td>50000</td>
+<td>1945350000</td>
+<td>188765000</td>
+<td>2358080033047</td>
+<td>22334045000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>114289904043</td>
+<td>1945350000</td>
+<td>1.7</td>
+<td>2380414078047</td>
+<td>99.06</td>
+<td>0.94</td>
+</tr>
+<tr><td>1889</td>
+<td>61566147</td>
+<td>1943</td>
+<td>41297</td>
+<td>50000</td>
+<td>2064850000</td>
+<td>195170000</td>
+<td>2475833376668</td>
+<td>24203725000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>119623023621</td>
+<td>2064850000</td>
+<td>1.73</td>
+<td>2500037101668</td>
+<td>99.03</td>
+<td>0.97</td>
+</tr>
+<tr><td>1890</td>
+<td>62979766</td>
+<td>1988</td>
+<td>43098</td>
+<td>50000</td>
+<td>2154900000</td>
+<td>201810000</td>
+<td>2599084061476</td>
+<td>26156815000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>125203774808</td>
+<td>2154900000</td>
+<td>1.72</td>
+<td>2625240876476</td>
+<td>99</td>
+<td>1</td>
+</tr>
+<tr><td>1891</td>
+<td>64192364</td>
+<td>2034</td>
+<td>49197</td>
+<td>50000</td>
+<td>2459850000</td>
+<td>208690000</td>
+<td>2727400169852</td>
+<td>28407975000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>130567268376</td>
+<td>2459850000</td>
+<td>1.88</td>
+<td>2755808144852</td>
+<td>98.97</td>
+<td>1.03</td>
+</tr>
+<tr><td>1892</td>
+<td>65428309</td>
+<td>2081</td>
+<td>54741</td>
+<td>50000</td>
+<td>2737050000</td>
+<td>215815000</td>
+<td>2861035245881</td>
+<td>30929210000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>136156311029</td>
+<td>2737050000</td>
+<td>2.01</td>
+<td>2891964455881</td>
+<td>98.93</td>
+<td>1.07</td>
+</tr>
+<tr><td>1893</td>
+<td>66688051</td>
+<td>2130</td>
+<td>58957</td>
+<td>50000</td>
+<td>2947850000</td>
+<td>223130000</td>
+<td>3000356074511</td>
+<td>33653930000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>142045548630</td>
+<td>2947850000</td>
+<td>2.08</td>
+<td>3034010004511</td>
+<td>98.89</td>
+<td>1.11</td>
+</tr>
+<tr><td>1894</td>
+<td>67972047</td>
+<td>2179</td>
+<td>62764</td>
+<td>50000</td>
+<td>3138200000</td>
+<td>230735000</td>
+<td>3145559699924</td>
+<td>36561395000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>148111090413</td>
+<td>3138200000</td>
+<td>2.12</td>
+<td>3182121094924</td>
+<td>98.85</td>
+<td>1.15</td>
+</tr>
+<tr><td>1895</td>
+<td>69280766</td>
+<td>2229</td>
+<td>67578</td>
+<td>50000</td>
+<td>3378900000</td>
+<td>238580000</td>
+<td>3296846207338</td>
+<td>39701715000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>154426827414</td>
+<td>3378900000</td>
+<td>2.19</td>
+<td>3336547922338</td>
+<td>98.81</td>
+<td>1.19</td>
+</tr>
+<tr><td>1896</td>
+<td>70614682</td>
+<td>2281</td>
+<td>72482</td>
+<td>50000</td>
+<td>3624100000</td>
+<td>246715000</td>
+<td>3454540911980</td>
+<td>43079100000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>161072089642</td>
+<td>3624100000</td>
+<td>2.25</td>
+<td>3497620011980</td>
+<td>98.77</td>
+<td>1.23</td>
+</tr>
+<tr><td>1897</td>
+<td>71974281</td>
+<td>2334</td>
+<td>75035</td>
+<td>50000</td>
+<td>3751750000</td>
+<td>255090000</td>
+<td>3619032223834</td>
+<td>46575760000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>167987971854</td>
+<td>3751750000</td>
+<td>2.23</td>
+<td>3665607983834</td>
+<td>98.73</td>
+<td>1.27</td>
+</tr>
+<tr><td>1898</td>
+<td>73360057</td>
+<td>2388</td>
+<td>75634</td>
+<td>50000</td>
+<td>3781700000</td>
+<td>269155000</td>
+<td>3790703494950</td>
+<td>50088305000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>175183816116</td>
+<td>3781700000</td>
+<td>2.16</td>
+<td>3840791799950</td>
+<td>98.7</td>
+<td>1.3</td>
+</tr>
+<tr><td>1899</td>
+<td>74772515</td>
+<td>2443</td>
+<td>81416</td>
+<td>50000</td>
+<td>4070800000</td>
+<td>588695000</td>
+<td>3969890644095</td>
+<td>53570410000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>182669254145</td>
+<td>4070800000</td>
+<td>2.23</td>
+<td>4023461054095</td>
+<td>98.67</td>
+<td>1.33</td>
+</tr>
+<tr><td>1900</td>
+<td>76212168</td>
+<td>2500</td>
+<td>95573</td>
+<td>50000</td>
+<td>4778650000</td>
+<td>655720000</td>
+<td>4156298134095</td>
+<td>57693340000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>190530420000</td>
+<td>4778650000</td>
+<td>2.51</td>
+<td>4213991474095</td>
+<td>98.63</td>
+<td>1.37</td>
+</tr>
+<tr><td>1901</td>
+<td>77679853</td>
+<td>2574</td>
+<td>93299</td>
+<td>50000</td>
+<td>4664950000</td>
+<td>709805000</td>
+<td>4352290930717</td>
+<td>61648485000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>199947941622</td>
+<td>4664950000</td>
+<td>2.33</td>
+<td>4413939415717</td>
+<td>98.6</td>
+<td>1.4</td>
+</tr>
+<tr><td>1902</td>
+<td>79175803</td>
+<td>2650</td>
+<td>93891</td>
+<td>50000</td>
+<td>4694550000</td>
+<td>752345000</td>
+<td>4558164603667</td>
+<td>65590690000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>209815877950</td>
+<td>4694550000</td>
+<td>2.24</td>
+<td>4623755293667</td>
+<td>98.58</td>
+<td>1.42</td>
+</tr>
+<tr><td>1903</td>
+<td>80700562</td>
+<td>2729</td>
+<td>99122</td>
+<td>50000</td>
+<td>4956100000</td>
+<td>749005000</td>
+<td>4774189342365</td>
+<td>69797785000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>220231833698</td>
+<td>4956100000</td>
+<td>2.25</td>
+<td>4843987127365</td>
+<td>98.56</td>
+<td>1.44</td>
+</tr>
+<tr><td>1904</td>
+<td>82254684</td>
+<td>2810</td>
+<td>104431</td>
+<td>50000</td>
+<td>5221550000</td>
+<td>713605000</td>
+<td>5000817059405</td>
+<td>74305730000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>231135662040</td>
+<td>5221550000</td>
+<td>2.26</td>
+<td>5075122789405</td>
+<td>98.54</td>
+<td>1.46</td>
+</tr>
+<tr><td>1905</td>
+<td>83838736</td>
+<td>2893</td>
+<td>114747</td>
+<td>50000</td>
+<td>5737350000</td>
+<td>745370000</td>
+<td>5238370542653</td>
+<td>79297710000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>242545463248</td>
+<td>5737350000</td>
+<td>2.37</td>
+<td>5317668252653</td>
+<td>98.51</td>
+<td>1.49</td>
+</tr>
+<tr><td>1906</td>
+<td>85453293</td>
+<td>2978</td>
+<td>118799</td>
+<td>50000</td>
+<td>5939950000</td>
+<td>755470000</td>
+<td>5487665969207</td>
+<td>84482190000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>254479906554</td>
+<td>5939950000</td>
+<td>2.33</td>
+<td>5572148159207</td>
+<td>98.48</td>
+<td>1.52</td>
+</tr>
+<tr><td>1907</td>
+<td>87098943</td>
+<td>3067</td>
+<td>124814</td>
+<td>50000</td>
+<td>6240700000</td>
+<td>856940000</td>
+<td>5749414667388</td>
+<td>89865950000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>267132458181</td>
+<td>6240700000</td>
+<td>2.34</td>
+<td>5839280617388</td>
+<td>98.46</td>
+<td>1.54</td>
+</tr>
+<tr><td>1908</td>
+<td>88776284</td>
+<td>3157</td>
+<td>120657</td>
+<td>50000</td>
+<td>6032850000</td>
+<td>968655000</td>
+<td>6024617200976</td>
+<td>94930145000</td>
+<td>28+14y</td>
+<td>0.1</td>
+<td>1870 Act (LOC reg)</td>
+<td>280266728588</td>
+<td>6032850000</td>
+<td>2.15</td>
+<td>6119547345976</td>
+<td>98.45</td>
+<td>1.55</td>
+</tr>
+<tr><td>1909</td>
+<td>90485928</td>
+<td>3251</td>
+<td>121141</td>
+<td>50000</td>
+<td>12114100000</td>
+<td>981305000</td>
+<td>6307654157904</td>
+<td>106062940000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (publication + notice)</td>
+<td>294169751928</td>
+<td>6057050000</td>
+<td>4.12</td>
+<td>6413717097904</td>
+<td>98.35</td>
+<td>1.65</td>
+</tr>
+<tr><td>1910</td>
+<td>92228496</td>
+<td>3347</td>
+<td>109309</td>
+<td>50000</td>
+<td>10930900000</td>
+<td>1066975000</td>
+<td>6606479009016</td>
+<td>115926865000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>308688776112</td>
+<td>5465450000</td>
+<td>3.54</td>
+<td>6722405874016</td>
+<td>98.28</td>
+<td>1.72</td>
+</tr>
+<tr><td>1911</td>
+<td>93522913</td>
+<td>3446</td>
+<td>115955</td>
+<td>50000</td>
+<td>11595500000</td>
+<td>1191640000</td>
+<td>6918355107214</td>
+<td>126330725000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>322279958198</td>
+<td>5797750000</td>
+<td>3.6</td>
+<td>7044685832214</td>
+<td>98.21</td>
+<td>1.79</td>
+</tr>
+<tr><td>1912</td>
+<td>94835496</td>
+<td>3548</td>
+<td>121824</td>
+<td>50000</td>
+<td>12182400000</td>
+<td>1275715000</td>
+<td>7243924762022</td>
+<td>137237410000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>336476339808</td>
+<td>6091200000</td>
+<td>3.62</td>
+<td>7381162172022</td>
+<td>98.14</td>
+<td>1.86</td>
+</tr>
+<tr><td>1913</td>
+<td>96166502</td>
+<td>3653</td>
+<td>120413</td>
+<td>50000</td>
+<td>12041300000</td>
+<td>1357100000</td>
+<td>7584536793828</td>
+<td>147921610000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>351296231806</td>
+<td>6020650000</td>
+<td>3.43</td>
+<td>7732458403828</td>
+<td>98.09</td>
+<td>1.91</td>
+</tr>
+<tr><td>1914</td>
+<td>97516188</td>
+<td>3762</td>
+<td>124213</td>
+<td>50000</td>
+<td>12421300000</td>
+<td>1494530000</td>
+<td>7940465923084</td>
+<td>158848380000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>366855899256</td>
+<td>6210650000</td>
+<td>3.39</td>
+<td>8099314303084</td>
+<td>98.04</td>
+<td>1.96</td>
+</tr>
+<tr><td>1915</td>
+<td>98884816</td>
+<td>3873</td>
+<td>116276</td>
+<td>50000</td>
+<td>11627600000</td>
+<td>1672775000</td>
+<td>8313491990452</td>
+<td>168803205000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>382980892368</td>
+<td>5813800000</td>
+<td>3.04</td>
+<td>8482295195452</td>
+<td>98.01</td>
+<td>1.99</td>
+</tr>
+<tr><td>1916</td>
+<td>100272654</td>
+<td>3988</td>
+<td>117202</td>
+<td>50000</td>
+<td>11720200000</td>
+<td>1832230000</td>
+<td>8703491364604</td>
+<td>178691175000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>399887344152</td>
+<td>5860100000</td>
+<td>2.93</td>
+<td>8882182539604</td>
+<td>97.99</td>
+<td>2.01</td>
+</tr>
+<tr><td>1917</td>
+<td>101679969</td>
+<td>4106</td>
+<td>112561</td>
+<td>50000</td>
+<td>11256100000</td>
+<td>1939335000</td>
+<td>9111672552318</td>
+<td>188007940000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>417497952714</td>
+<td>5628050000</td>
+<td>2.7</td>
+<td>9299680492318</td>
+<td>97.98</td>
+<td>2.02</td>
+</tr>
+<tr><td>1918</td>
+<td>103107036</td>
+<td>4227</td>
+<td>107436</td>
+<td>50000</td>
+<td>10743600000</td>
+<td>2016370000</td>
+<td>9538778763490</td>
+<td>196735170000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>435833441172</td>
+<td>5371800000</td>
+<td>2.47</td>
+<td>9735513933490</td>
+<td>97.98</td>
+<td>2.02</td>
+</tr>
+<tr><td>1919</td>
+<td>104554132</td>
+<td>4353</td>
+<td>113771</td>
+<td>50000</td>
+<td>11377100000</td>
+<td>2294275000</td>
+<td>9984820075086</td>
+<td>205817995000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>455124136596</td>
+<td>5688550000</td>
+<td>2.5</td>
+<td>10190638070086</td>
+<td>97.98</td>
+<td>2.02</td>
+</tr>
+<tr><td>1920</td>
+<td>106021537</td>
+<td>4481</td>
+<td>127342</td>
+<td>50000</td>
+<td>12734200000</td>
+<td>2544795000</td>
+<td>10449713177383</td>
+<td>216007400000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>475082507297</td>
+<td>6367100000</td>
+<td>2.68</td>
+<td>10665720577383</td>
+<td>97.97</td>
+<td>2.03</td>
+</tr>
+<tr><td>1921</td>
+<td>107625872</td>
+<td>4614</td>
+<td>136765</td>
+<td>50000</td>
+<td>13676500000</td>
+<td>2745705000</td>
+<td>10935368155791</td>
+<td>226938195000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>496585773408</td>
+<td>6838250000</td>
+<td>2.75</td>
+<td>11162306350791</td>
+<td>97.97</td>
+<td>2.03</td>
+</tr>
+<tr><td>1922</td>
+<td>109254484</td>
+<td>4751</td>
+<td>140734</td>
+<td>50000</td>
+<td>14073400000</td>
+<td>2929345000</td>
+<td>11443292154275</td>
+<td>238082250000</td>
+<td>28+28y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>519068053484</td>
+<td>7036700000</td>
+<td>2.71</td>
+<td>11681374404275</td>
+<td>97.96</td>
+<td>2.04</td>
+</tr>
+<tr><td>1923</td>
+<td>110907740</td>
+<td>4891</td>
+<td>151087</td>
+<td>50000</td>
+<td>15108700000</td>
+<td>3147290000</td>
+<td>11973780500615</td>
+<td>250043660000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (renewed extended to 95y)</td>
+<td>542449756340</td>
+<td>7554350000</td>
+<td>2.79</td>
+<td>12223824160615</td>
+<td>97.95</td>
+<td>2.05</td>
+</tr>
+<tr><td>1924</td>
+<td>112586013</td>
+<td>5036</td>
+<td>164710</td>
+<td>50000</td>
+<td>16471000000</td>
+<td>3377395000</td>
+<td>12527670057083</td>
+<td>263137265000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>566983161468</td>
+<td>8235500000</td>
+<td>2.91</td>
+<td>12790807322083</td>
+<td>97.94</td>
+<td>2.06</td>
+</tr>
+<tr><td>1925</td>
+<td>114289683</td>
+<td>5185</td>
+<td>167863</td>
+<td>50000</td>
+<td>16786300000</td>
+<td>3506035000</td>
+<td>13106981798438</td>
+<td>276417530000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>592592006355</td>
+<td>8393150000</td>
+<td>2.83</td>
+<td>13383399328438</td>
+<td>97.93</td>
+<td>2.07</td>
+</tr>
+<tr><td>1926</td>
+<td>116019132</td>
+<td>5339</td>
+<td>180179</td>
+<td>50000</td>
+<td>18017900000</td>
+<td>3542165000</td>
+<td>13711932209186</td>
+<td>290893265000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>619426145748</td>
+<td>9008950000</td>
+<td>2.91</td>
+<td>14002825474186</td>
+<td>97.92</td>
+<td>2.08</td>
+</tr>
+<tr><td>1927</td>
+<td>117774752</td>
+<td>5497</td>
+<td>186856</td>
+<td>50000</td>
+<td>18685600000</td>
+<td>3807460000</td>
+<td>14344461880930</td>
+<td>305771405000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>647407811744</td>
+<td>9342800000</td>
+<td>2.89</td>
+<td>14650233285930</td>
+<td>97.91</td>
+<td>2.09</td>
+</tr>
+<tr><td>1928</td>
+<td>119556938</td>
+<td>5660</td>
+<td>196715</td>
+<td>50000</td>
+<td>19671500000</td>
+<td>4458975000</td>
+<td>15005941625010</td>
+<td>320983930000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>676692269080</td>
+<td>9835750000</td>
+<td>2.91</td>
+<td>15326925555010</td>
+<td>97.91</td>
+<td>2.09</td>
+</tr>
+<tr><td>1929</td>
+<td>121366093</td>
+<td>5827</td>
+<td>164666</td>
+<td>50000</td>
+<td>16466600000</td>
+<td>4375790000</td>
+<td>15701051038921</td>
+<td>333074740000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>707200223911</td>
+<td>8233300000</td>
+<td>2.33</td>
+<td>16034125778921</td>
+<td>97.92</td>
+<td>2.08</td>
+</tr>
+<tr><td>1930</td>
+<td>123202624</td>
+<td>6000</td>
+<td>175125</td>
+<td>50000</td>
+<td>17512500000</td>
+<td>4419630000</td>
+<td>16427173912921</td>
+<td>346167610000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>739215744000</td>
+<td>8756250000</td>
+<td>2.37</td>
+<td>16773341522921</td>
+<td>97.94</td>
+<td>2.06</td>
+</tr>
+<tr><td>1931</td>
+<td>124070767</td>
+<td>6155</td>
+<td>167107</td>
+<td>50000</td>
+<td>16710700000</td>
+<td>4666975000</td>
+<td>17178785758806</td>
+<td>358211335000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>763655570885</td>
+<td>8355350000</td>
+<td>2.19</td>
+<td>17536997093806</td>
+<td>97.96</td>
+<td>2.04</td>
+</tr>
+<tr><td>1932</td>
+<td>124945027</td>
+<td>6314</td>
+<td>153710</td>
+<td>50000</td>
+<td>15371000000</td>
+<td>4914885000</td>
+<td>17957232544284</td>
+<td>368667450000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>788902900478</td>
+<td>7685500000</td>
+<td>1.95</td>
+<td>18325899994284</td>
+<td>97.99</td>
+<td>2.01</td>
+</tr>
+<tr><td>1933</td>
+<td>125825447</td>
+<td>6478</td>
+<td>139361</td>
+<td>50000</td>
+<td>13936100000</td>
+<td>5409600000</td>
+<td>18763803289950</td>
+<td>377193950000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>815097245666</td>
+<td>6968050000</td>
+<td>1.71</td>
+<td>19140997239950</td>
+<td>98.03</td>
+<td>1.97</td>
+</tr>
+<tr><td>1934</td>
+<td>126712072</td>
+<td>6645</td>
+<td>141217</td>
+<td>50000</td>
+<td>14121700000</td>
+<td>5619660000</td>
+<td>19597302968390</td>
+<td>385695990000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>842001718440</td>
+<td>7060850000</td>
+<td>1.68</td>
+<td>19982998958390</td>
+<td>98.07</td>
+<td>1.93</td>
+</tr>
+<tr><td>1935</td>
+<td>127604944</td>
+<td>6817</td>
+<td>144439</td>
+<td>50000</td>
+<td>14443900000</td>
+<td>5911415000</td>
+<td>20458653386638</td>
+<td>394228475000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>869882903248</td>
+<td>7221950000</td>
+<td>1.66</td>
+<td>20852881861638</td>
+<td>98.11</td>
+<td>1.89</td>
+</tr>
+<tr><td>1936</td>
+<td>128504107</td>
+<td>6994</td>
+<td>159268</td>
+<td>50000</td>
+<td>15926800000</td>
+<td>5743385000</td>
+<td>21347227695996</td>
+<td>404411890000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>898757724358</td>
+<td>7963400000</td>
+<td>1.77</td>
+<td>21751639585996</td>
+<td>98.14</td>
+<td>1.86</td>
+</tr>
+<tr><td>1937</td>
+<td>129409607</td>
+<td>7175</td>
+<td>156930</td>
+<td>50000</td>
+<td>15693000000</td>
+<td>10634875000</td>
+<td>22270683501221</td>
+<td>409470015000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>928513930225</td>
+<td>7846500000</td>
+<td>1.69</td>
+<td>22680153516221</td>
+<td>98.19</td>
+<td>1.81</td>
+</tr>
+<tr><td>1938</td>
+<td>130321487</td>
+<td>7360</td>
+<td>168663</td>
+<td>50000</td>
+<td>16866300000</td>
+<td>9653675000</td>
+<td>23222637020541</td>
+<td>416682640000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>959166144320</td>
+<td>8433150000</td>
+<td>1.76</td>
+<td>23639319660541</td>
+<td>98.24</td>
+<td>1.76</td>
+</tr>
+<tr><td>1939</td>
+<td>131239793</td>
+<td>7551</td>
+<td>175450</td>
+<td>50000</td>
+<td>17545000000</td>
+<td>10231350000</td>
+<td>24206315047484</td>
+<td>423996290000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>990991676943</td>
+<td>8772500000</td>
+<td>1.77</td>
+<td>24630311337484</td>
+<td>98.28</td>
+<td>1.72</td>
+</tr>
+<tr><td>1940</td>
+<td>132164569</td>
+<td>7746</td>
+<td>179467</td>
+<td>50000</td>
+<td>17946700000</td>
+<td>10733210000</td>
+<td>25222848308958</td>
+<td>431209780000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1023746751474</td>
+<td>8973350000</td>
+<td>1.75</td>
+<td>25654058088958</td>
+<td>98.32</td>
+<td>1.68</td>
+</tr>
+<tr><td>1941</td>
+<td>133966076</td>
+<td>7946</td>
+<td>180647</td>
+<td>50000</td>
+<td>18064700000</td>
+<td>10642185000</td>
+<td>26279920233854</td>
+<td>438632295000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1064494439896</td>
+<td>9032350000</td>
+<td>1.7</td>
+<td>26718552528854</td>
+<td>98.36</td>
+<td>1.64</td>
+</tr>
+<tr><td>1942</td>
+<td>135792139</td>
+<td>8152</td>
+<td>182232</td>
+<td>50000</td>
+<td>18223200000</td>
+<td>11035970000</td>
+<td>27379710520982</td>
+<td>445819525000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1106977517128</td>
+<td>9111600000</td>
+<td>1.65</td>
+<td>27825530045982</td>
+<td>98.4</td>
+<td>1.6</td>
+</tr>
+<tr><td>1943</td>
+<td>137643093</td>
+<td>8363</td>
+<td>160789</td>
+<td>50000</td>
+<td>16078900000</td>
+<td>10349955000</td>
+<td>28525090762741</td>
+<td>451548470000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1151109186759</td>
+<td>8039450000</td>
+<td>1.4</td>
+<td>28976639232741</td>
+<td>98.44</td>
+<td>1.56</td>
+</tr>
+<tr><td>1944</td>
+<td>139519277</td>
+<td>8579</td>
+<td>169269</td>
+<td>50000</td>
+<td>16926900000</td>
+<td>10431625000</td>
+<td>29715531365124</td>
+<td>458043745000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1196935877383</td>
+<td>8463450000</td>
+<td>1.41</td>
+<td>30173575110124</td>
+<td>98.48</td>
+<td>1.52</td>
+</tr>
+<tr><td>1945</td>
+<td>141421034</td>
+<td>8801</td>
+<td>178848</td>
+<td>50000</td>
+<td>17884800000</td>
+<td>10063295000</td>
+<td>30952356380358</td>
+<td>465865250000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1244646520234</td>
+<td>8942400000</td>
+<td>1.44</td>
+<td>31418221630358</td>
+<td>98.52</td>
+<td>1.48</td>
+</tr>
+<tr><td>1946</td>
+<td>143348714</td>
+<td>9029</td>
+<td>202144</td>
+<td>50000</td>
+<td>20214400000</td>
+<td>9654215000</td>
+<td>32236091734064</td>
+<td>476425435000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1294295538706</td>
+<td>10107200000</td>
+<td>1.56</td>
+<td>32712517169064</td>
+<td>98.54</td>
+<td>1.46</td>
+</tr>
+<tr><td>1947</td>
+<td>145302670</td>
+<td>9262</td>
+<td>230215</td>
+<td>50000</td>
+<td>23021500000</td>
+<td>10244270000</td>
+<td>33569107833604</td>
+<td>489202665000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1345793329540</td>
+<td>11510750000</td>
+<td>1.71</td>
+<td>34058310498604</td>
+<td>98.56</td>
+<td>1.44</td>
+</tr>
+<tr><td>1948</td>
+<td>147283260</td>
+<td>9502</td>
+<td>238121</td>
+<td>50000</td>
+<td>23812100000</td>
+<td>11418065000</td>
+<td>34956199335124</td>
+<td>501596700000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1399485536520</td>
+<td>11906050000</td>
+<td>1.7</td>
+<td>35457796035124</td>
+<td>98.59</td>
+<td>1.41</td>
+</tr>
+<tr><td>1949</td>
+<td>149290846</td>
+<td>9748</td>
+<td>201190</td>
+<td>50000</td>
+<td>20119000000</td>
+<td>12249095000</td>
+<td>36403616596932</td>
+<td>509466605000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1455287166808</td>
+<td>10059500000</td>
+<td>1.38</td>
+<td>36913083201932</td>
+<td>98.62</td>
+<td>1.38</td>
+</tr>
+<tr><td>1950</td>
+<td>151325798</td>
+<td>10000</td>
+<td>210564</td>
+<td>50000</td>
+<td>21056400000</td>
+<td>12565675000</td>
+<td>37908383851932</td>
+<td>517957330000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1513257980000</td>
+<td>10528200000</td>
+<td>1.39</td>
+<td>38426341181932</td>
+<td>98.65</td>
+<td>1.35</td>
+</tr>
+<tr><td>1951</td>
+<td>153916549</td>
+<td>10353</td>
+<td>200354</td>
+<td>50000</td>
+<td>20035400000</td>
+<td>12842395000</td>
+<td>39494688878729</td>
+<td>525150335000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1593498031797</td>
+<td>10017700000</td>
+<td>1.26</td>
+<td>40019839213729</td>
+<td>98.69</td>
+<td>1.31</td>
+</tr>
+<tr><td>1952</td>
+<td>156551655</td>
+<td>10718</td>
+<td>203705</td>
+<td>50000</td>
+<td>20370500000</td>
+<td>14000350000</td>
+<td>41166239367019</td>
+<td>531520485000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1677920638290</td>
+<td>10185250000</td>
+<td>1.21</td>
+<td>41697759852019</td>
+<td>98.73</td>
+<td>1.27</td>
+</tr>
+<tr><td>1953</td>
+<td>159231874</td>
+<td>11096</td>
+<td>218506</td>
+<td>50000</td>
+<td>21850600000</td>
+<td>14268355000</td>
+<td>42925493995923</td>
+<td>539102730000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1766836873904</td>
+<td>10925300000</td>
+<td>1.24</td>
+<td>43464596725923</td>
+<td>98.76</td>
+<td>1.24</td>
+</tr>
+<tr><td>1954</td>
+<td>161957980</td>
+<td>11487</td>
+<td>222665</td>
+<td>50000</td>
+<td>22266500000</td>
+<td>15315215000</td>
+<td>44778954027183</td>
+<td>546054015000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1860411316260</td>
+<td>11133250000</td>
+<td>1.2</td>
+<td>45325008042183</td>
+<td>98.8</td>
+<td>1.2</td>
+</tr>
+<tr><td>1955</td>
+<td>164730758</td>
+<td>11892</td>
+<td>224732</td>
+<td>50000</td>
+<td>22473200000</td>
+<td>15882760000</td>
+<td>46731341761319</td>
+<td>552644455000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>1958978174136</td>
+<td>11236600000</td>
+<td>1.15</td>
+<td>47283986216319</td>
+<td>98.83</td>
+<td>1.17</td>
+</tr>
+<tr><td>1956</td>
+<td>167551006</td>
+<td>12311</td>
+<td>224908</td>
+<td>50000</td>
+<td>22490800000</td>
+<td>16720775000</td>
+<td>48788292171185</td>
+<td>558414480000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2062720434866</td>
+<td>11245400000</td>
+<td>1.09</td>
+<td>49346706651185</td>
+<td>98.87</td>
+<td>1.13</td>
+</tr>
+<tr><td>1957</td>
+<td>170419539</td>
+<td>12746</td>
+<td>225807</td>
+<td>50000</td>
+<td>22580700000</td>
+<td>13996610000</td>
+<td>50951875525279</td>
+<td>566998570000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2172167444094</td>
+<td>11290350000</td>
+<td>1.04</td>
+<td>51518874095279</td>
+<td>98.9</td>
+<td>1.1</td>
+</tr>
+<tr><td>1958</td>
+<td>173337181</td>
+<td>13195</td>
+<td>238935</td>
+<td>50000</td>
+<td>23893500000</td>
+<td>14885625000</td>
+<td>53230051753574</td>
+<td>576006445000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2287184103295</td>
+<td>11946750000</td>
+<td>1.04</td>
+<td>53806058198574</td>
+<td>98.93</td>
+<td>1.07</td>
+</tr>
+<tr><td>1959</td>
+<td>176304775</td>
+<td>13660</td>
+<td>241735</td>
+<td>50000</td>
+<td>24173500000</td>
+<td>14204095000</td>
+<td>55628405575074</td>
+<td>585975850000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2408323226500</td>
+<td>12086750000</td>
+<td>1</td>
+<td>56214381425074</td>
+<td>98.96</td>
+<td>1.04</td>
+</tr>
+<tr><td>1960</td>
+<td>179323175</td>
+<td>14142</td>
+<td>243926</td>
+<td>50000</td>
+<td>24392600000</td>
+<td>13065350000</td>
+<td>58153066665924</td>
+<td>597303100000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2535988340850</td>
+<td>12196300000</td>
+<td>0.96</td>
+<td>58750369765924</td>
+<td>98.98</td>
+<td>1.02</td>
+</tr>
+<tr><td>1961</td>
+<td>181579868</td>
+<td>14641</td>
+<td>247014</td>
+<td>50000</td>
+<td>24701400000</td>
+<td>11845685000</td>
+<td>60798721798312</td>
+<td>610158815000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2658510847388</td>
+<td>12350700000</td>
+<td>0.93</td>
+<td>61408880613312</td>
+<td>99.01</td>
+<td>0.99</td>
+</tr>
+<tr><td>1962</td>
+<td>183864961</td>
+<td>15157</td>
+<td>254776</td>
+<td>50000</td>
+<td>25477600000</td>
+<td>12003445000</td>
+<td>63572088857189</td>
+<td>623632970000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2786841213877</td>
+<td>12738800000</td>
+<td>0.91</td>
+<td>64195721827189</td>
+<td>99.03</td>
+<td>0.97</td>
+</tr>
+<tr><td>1963</td>
+<td>186178811</td>
+<td>15692</td>
+<td>264845</td>
+<td>50000</td>
+<td>26484500000</td>
+<td>12277315000</td>
+<td>66479399574401</td>
+<td>637840155000</td>
+<td>28+67y</td>
+<td>0.15</td>
+<td>1909 Act (pub + notice)</td>
+<td>2921517902212</td>
+<td>13242250000</td>
+<td>0.91</td>
+<td>67117239729401</td>
+<td>99.05</td>
+<td>0.95</td>
+</tr>
+<tr><td>1964</td>
+<td>188521779</td>
+<td>16245</td>
+<td>278987</td>
+<td>50000</td>
+<td>27898700000</td>
+<td>13537780000</td>
+<td>69527574954256</td>
+<td>652201075000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed by 1992 Act)</td>
+<td>3062536299855</td>
+<td>13949350000</td>
+<td>0.91</td>
+<td>70179776029256</td>
+<td>99.07</td>
+<td>0.93</td>
+</tr>
+<tr><td>1965</td>
+<td>190894232</td>
+<td>16818</td>
+<td>293617</td>
+<td>50000</td>
+<td>29361700000</td>
+<td>15156165000</td>
+<td>72723828613032</td>
+<td>666406610000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>3210459193776</td>
+<td>14680850000</td>
+<td>0.91</td>
+<td>73390235223032</td>
+<td>99.09</td>
+<td>0.91</td>
+</tr>
+<tr><td>1966</td>
+<td>193296541</td>
+<td>17411</td>
+<td>286866</td>
+<td>50000</td>
+<td>28686600000</td>
+<td>15975990000</td>
+<td>76076604078383</td>
+<td>679117220000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>3365486075351</td>
+<td>14343300000</td>
+<td>0.85</td>
+<td>76755721298383</td>
+<td>99.12</td>
+<td>0.88</td>
+</tr>
+<tr><td>1967</td>
+<td>195729082</td>
+<td>18025</td>
+<td>294406</td>
+<td>50000</td>
+<td>29440600000</td>
+<td>16652575000</td>
+<td>79591832756433</td>
+<td>691905245000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>3528016703050</td>
+<td>14720300000</td>
+<td>0.83</td>
+<td>80283738001433</td>
+<td>99.14</td>
+<td>0.86</td>
+</tr>
+<tr><td>1968</td>
+<td>198192236</td>
+<td>18661</td>
+<td>303451</td>
+<td>50000</td>
+<td>30345100000</td>
+<td>17082055000</td>
+<td>83277035027429</td>
+<td>705168290000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>3698465315996</td>
+<td>15172550000</td>
+<td>0.82</td>
+<td>83982203317429</td>
+<td>99.16</td>
+<td>0.84</td>
+</tr>
+<tr><td>1969</td>
+<td>200686387</td>
+<td>19319</td>
+<td>301258</td>
+<td>50000</td>
+<td>30125800000</td>
+<td>17161190000</td>
+<td>87141130727882</td>
+<td>718132900000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>3877060310453</td>
+<td>15062900000</td>
+<td>0.78</td>
+<td>87859263627882</td>
+<td>99.18</td>
+<td>0.82</td>
+</tr>
+<tr><td>1970</td>
+<td>203211926</td>
+<td>20000</td>
+<td>316466</td>
+<td>50000</td>
+<td>31646600000</td>
+<td>17352915000</td>
+<td>91191075562882</td>
+<td>732426585000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>4064238520000</td>
+<td>15823300000</td>
+<td>0.78</td>
+<td>91923502147882</td>
+<td>99.2</td>
+<td>0.8</td>
+</tr>
+<tr><td>1971</td>
+<td>205432842</td>
+<td>20913</td>
+<td>329696</td>
+<td>50000</td>
+<td>32969600000</td>
+<td>15411205000</td>
+<td>95469734192628</td>
+<td>749984980000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>4296217024746</td>
+<td>16484800000</td>
+<td>0.77</td>
+<td>96219719172628</td>
+<td>99.22</td>
+<td>0.78</td>
+</tr>
+<tr><td>1972</td>
+<td>207678031</td>
+<td>21867</td>
+<td>344574</td>
+<td>50000</td>
+<td>34457400000</td>
+<td>16145895000</td>
+<td>99992718191505</td>
+<td>768296485000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>4541295503877</td>
+<td>17228700000</td>
+<td>0.76</td>
+<td>100761014676505</td>
+<td>99.24</td>
+<td>0.76</td>
+</tr>
+<tr><td>1973</td>
+<td>209947758</td>
+<td>22865</td>
+<td>353648</td>
+<td>50000</td>
+<td>35364800000</td>
+<td>16890495000</td>
+<td>104774699373175</td>
+<td>786770790000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>4800455486670</td>
+<td>17682400000</td>
+<td>0.74</td>
+<td>105561470163175</td>
+<td>99.25</td>
+<td>0.75</td>
+</tr>
+<tr><td>1974</td>
+<td>212242291</td>
+<td>23909</td>
+<td>372832</td>
+<td>50000</td>
+<td>37283200000</td>
+<td>18793780000</td>
+<td>109830710888694</td>
+<td>805260210000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>5074500935519</td>
+<td>18641600000</td>
+<td>0.73</td>
+<td>110635971098694</td>
+<td>99.27</td>
+<td>0.73</td>
+</tr>
+<tr><td>1975</td>
+<td>214561901</td>
+<td>25000</td>
+<td>401274</td>
+<td>50000</td>
+<td>40127400000</td>
+<td>21274840000</td>
+<td>115175905853694</td>
+<td>824112770000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>5364047525000</td>
+<td>20063700000</td>
+<td>0.75</td>
+<td>116000018623694</td>
+<td>99.29</td>
+<td>0.71</td>
+</tr>
+<tr><td>1976</td>
+<td>216906862</td>
+<td>27464</td>
+<td>519731</td>
+<td>50000</td>
+<td>51973100000</td>
+<td>22150415000</td>
+<td>121103213226662</td>
+<td>853935455000</td>
+<td>95y</td>
+<td>1</td>
+<td>1976 Act passed (incl. FY76 TQ)</td>
+<td>5957130057968</td>
+<td>25986550000</td>
+<td>0.87</td>
+<td>121957148681662</td>
+<td>99.3</td>
+<td>0.7</td>
+</tr>
+<tr><td>1977</td>
+<td>219277451</td>
+<td>30171</td>
+<td>452702</td>
+<td>50000</td>
+<td>45270200000</td>
+<td>19152625000</td>
+<td>127692915625783</td>
+<td>880053030000</td>
+<td>95y</td>
+<td>1</td>
+<td>1909 Act (auto-renewed 1992)</td>
+<td>6615819974121</td>
+<td>22635100000</td>
+<td>0.68</td>
+<td>128572968655783</td>
+<td>99.32</td>
+<td>0.68</td>
+</tr>
+<tr><td>1978</td>
+<td>221673949</td>
+<td>33145</td>
+<td>331942</td>
+<td>50000</td>
+<td>6245275583664</td>
+<td>20008950000</td>
+<td>128815032031724</td>
+<td>7105319663664</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act effective (auto on fixation)</td>
+<td>7347383039605</td>
+<td>16597100000</td>
+<td>85</td>
+<td>135920351695388</td>
+<td>94.77</td>
+<td>5.23</td>
+</tr>
+<tr><td>1979</td>
+<td>224096638</td>
+<td>36411</td>
+<td>429004</td>
+<td>50000</td>
+<td>6935645283285</td>
+<td>17030090000</td>
+<td>130055999524657</td>
+<td>14023934856949</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>8159582686218</td>
+<td>21450200000</td>
+<td>85</td>
+<td>144079934381606</td>
+<td>90.27</td>
+<td>9.73</td>
+</tr>
+<tr><td>1980</td>
+<td>226545805</td>
+<td>40000</td>
+<td>464743</td>
+<td>50000</td>
+<td>7702557370000</td>
+<td>17314925000</td>
+<td>131432589279657</td>
+<td>21709177301949</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>9061832200000</td>
+<td>23237150000</td>
+<td>85</td>
+<td>153141766581606</td>
+<td>85.82</td>
+<td>14.18</td>
+</tr>
+<tr><td>1981</td>
+<td>228670281</td>
+<td>43379</td>
+<td>471178</td>
+<td>50000</td>
+<td>8431564901574</td>
+<td>18573010000</td>
+<td>132939085507582</td>
+<td>30122169193523</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>9919488119499</td>
+<td>23558900000</td>
+<td>85</td>
+<td>163061254701105</td>
+<td>81.53</td>
+<td>18.47</td>
+</tr>
+<tr><td>1982</td>
+<td>230814679</td>
+<td>47043</td>
+<td>468149</td>
+<td>50000</td>
+<td>9229482702567</td>
+<td>18926525000</td>
+<td>134586744274212</td>
+<td>39332725371090</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>10858214944197</td>
+<td>23407450000</td>
+<td>85</td>
+<td>173919469645302</td>
+<td>77.38</td>
+<td>22.62</td>
+</tr>
+<tr><td>1983</td>
+<td>232979187</td>
+<td>51017</td>
+<td>488256</td>
+<td>50000</td>
+<td>10103014305702</td>
+<td>19102220000</td>
+<td>136388731371689</td>
+<td>49416637456792</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>11885899183179</td>
+<td>24412800000</td>
+<td>85</td>
+<td>185805368828481</td>
+<td>73.4</td>
+<td>26.6</td>
+</tr>
+<tr><td>1984</td>
+<td>235163993</td>
+<td>55326</td>
+<td>502628</td>
+<td>50000</td>
+<td>11059080615210</td>
+<td>19117180000</td>
+<td>138359451013197</td>
+<td>60456600892002</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>13010683076718</td>
+<td>25131400000</td>
+<td>85</td>
+<td>198816051905199</td>
+<td>69.59</td>
+<td>30.41</td>
+</tr>
+<tr><td>1985</td>
+<td>237369287</td>
+<td>60000</td>
+<td>540081</td>
+<td>50000</td>
+<td>12105833637000</td>
+<td>19193595000</td>
+<td>140514968191197</td>
+<td>72543240934002</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>14242157220000</td>
+<td>27004050000</td>
+<td>85</td>
+<td>213058209125199</td>
+<td>65.95</td>
+<td>34.05</td>
+</tr>
+<tr><td>1986</td>
+<td>239595262</td>
+<td>65068</td>
+<td>561208</td>
+<td>50000</td>
+<td>13251486831644</td>
+<td>20309475000</td>
+<td>142873775342369</td>
+<td>85774418290646</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>15589984507816</td>
+<td>28060400000</td>
+<td>85</td>
+<td>228648193633015</td>
+<td>62.49</td>
+<td>37.51</td>
+</tr>
+<tr><td>1987</td>
+<td>241842111</td>
+<td>70565</td>
+<td>582239</td>
+<td>50000</td>
+<td>14505750278308</td>
+<td>20547475000</td>
+<td>145454161101776</td>
+<td>100259621093954</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>17065588562715</td>
+<td>29111950000</td>
+<td>85</td>
+<td>245713782195730</td>
+<td>59.2</td>
+<td>40.8</td>
+</tr>
+<tr><td>1988</td>
+<td>244110031</td>
+<td>76525</td>
+<td>565801</td>
+<td>50000</td>
+<td>15878442103934</td>
+<td>20733710000</td>
+<td>148276972830117</td>
+<td>116117329487888</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1976 Act (auto + notice)</td>
+<td>18680520122275</td>
+<td>28290050000</td>
+<td>85</td>
+<td>264394302318005</td>
+<td>56.08</td>
+<td>43.92</td>
+</tr>
+<tr><td>1989</td>
+<td>246399218</td>
+<td>82990</td>
+<td>619543</td>
+<td>50000</td>
+<td>20039697679784</td>
+<td>20996190000</td>
+<td>148706942442153</td>
+<td>136136030977672</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne Act effective (notice eliminated)</td>
+<td>20448671101820</td>
+<td>30977150000</td>
+<td>98</td>
+<td>284842973419825</td>
+<td>52.21</td>
+<td>47.79</td>
+</tr>
+<tr><td>1990</td>
+<td>248709873</td>
+<td>90000</td>
+<td>643602</td>
+<td>50000</td>
+<td>21936210798600</td>
+<td>21655960000</td>
+<td>149176276173553</td>
+<td>158050585816272</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>22383888570000</td>
+<td>32180100000</td>
+<td>98</td>
+<td>307226861989825</td>
+<td>48.56</td>
+<td>51.44</td>
+</tr>
+<tr><td>1991</td>
+<td>251802196</td>
+<td>101599</td>
+<td>663684</td>
+<td>50000</td>
+<td>25071194285176</td>
+<td>22511825000</td>
+<td>149710445024781</td>
+<td>183099268276448</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>25582851311404</td>
+<td>33184200000</td>
+<td>98</td>
+<td>332809713301229</td>
+<td>44.98</td>
+<td>55.02</td>
+</tr>
+<tr><td>1992</td>
+<td>254932967</td>
+<td>114694</td>
+<td>606253</td>
+<td>50000</td>
+<td>28654496082756</td>
+<td>0</td>
+<td>150295230659123</td>
+<td>211753764359204</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>29239281717098</td>
+<td>30312650000</td>
+<td>98</td>
+<td>362048995018327</td>
+<td>41.51</td>
+<td>58.49</td>
+</tr>
+<tr><td>1993</td>
+<td>258102665</td>
+<td>129475</td>
+<td>604894</td>
+<td>50000</td>
+<td>32749485699858</td>
+<td>0</td>
+<td>150963587510140</td>
+<td>244503250059062</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>33417842550875</td>
+<td>30244700000</td>
+<td>98</td>
+<td>395466837569202</td>
+<td>38.17</td>
+<td>61.83</td>
+</tr>
+<tr><td>1994</td>
+<td>261311772</td>
+<td>146162</td>
+<td>530332</td>
+<td>50000</td>
+<td>37429974194683</td>
+<td>0</td>
+<td>151727464534521</td>
+<td>281933224253745</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>38193851219064</td>
+<td>26516600000</td>
+<td>98</td>
+<td>433660688788266</td>
+<td>34.99</td>
+<td>65.01</td>
+</tr>
+<tr><td>1995</td>
+<td>264560780</td>
+<td>165000</td>
+<td>609195</td>
+<td>50000</td>
+<td>42779478126000</td>
+<td>0</td>
+<td>152600515108521</td>
+<td>324712702379745</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>43652528700000</td>
+<td>30459750000</td>
+<td>98</td>
+<td>477313217488266</td>
+<td>31.97</td>
+<td>68.03</td>
+</tr>
+<tr><td>1996</td>
+<td>267850185</td>
+<td>185957</td>
+<td>550422</td>
+<td>50000</td>
+<td>48812444515004</td>
+<td>0</td>
+<td>153596687445562</td>
+<td>373525146894749</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>49808616852045</td>
+<td>27521100000</td>
+<td>98</td>
+<td>527121834340311</td>
+<td>29.14</td>
+<td>70.86</td>
+</tr>
+<tr><td>1997</td>
+<td>271180488</td>
+<td>209575</td>
+<td>569226</td>
+<td>50000</td>
+<td>55695997757148</td>
+<td>0</td>
+<td>154733340461014</td>
+<td>429221144651897</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>56832650772600</td>
+<td>28461300000</td>
+<td>98</td>
+<td>583954485112911</td>
+<td>26.5</td>
+<td>73.5</td>
+</tr>
+<tr><td>1998</td>
+<td>274552198</td>
+<td>236193</td>
+<td>558645</td>
+<td>50000</td>
+<td>63550361156170</td>
+<td>0</td>
+<td>156030286607058</td>
+<td>492771505808067</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Sonny Bono CTEA (+20y extension)</td>
+<td>64847307302214</td>
+<td>27932250000</td>
+<td>98</td>
+<td>648801792415125</td>
+<td>24.05</td>
+<td>75.95</td>
+</tr>
+<tr><td>1999</td>
+<td>277965830</td>
+<td>266191</td>
+<td>594501</td>
+<td>50000</td>
+<td>72512162208459</td>
+<td>0</td>
+<td>157510126652129</td>
+<td>565283668016526</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>73992002253530</td>
+<td>29725050000</td>
+<td>98</td>
+<td>722793794668655</td>
+<td>21.79</td>
+<td>78.21</td>
+</tr>
+<tr><td>2000</td>
+<td>281421906</td>
+<td>300000</td>
+<td>515612</td>
+<td>50000</td>
+<td>82738040364000</td>
+<td>0</td>
+<td>159198658088129</td>
+<td>648021708380526</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>84426571800000</td>
+<td>25780600000</td>
+<td>98</td>
+<td>807220366468655</td>
+<td>19.72</td>
+<td>80.28</td>
+</tr>
+<tr><td>2001</td>
+<td>284041750</td>
+<td>326527</td>
+<td>601659</td>
+<td>50000</td>
+<td>90892354492205</td>
+<td>0</td>
+<td>161053604098174</td>
+<td>738914062872731</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>92747300502250</td>
+<td>30082950000</td>
+<td>98</td>
+<td>899967666970905</td>
+<td>17.9</td>
+<td>82.1</td>
+</tr>
+<tr><td>2002</td>
+<td>286685982</td>
+<td>355399</td>
+<td>521041</td>
+<td>50000</td>
+<td>99850153090482</td>
+<td>0</td>
+<td>163091362324510</td>
+<td>838764215963213</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>101887911316818</td>
+<td>26052050000</td>
+<td>98</td>
+<td>1001855578287723</td>
+<td>16.28</td>
+<td>83.72</td>
+</tr>
+<tr><td>2003</td>
+<td>289354831</td>
+<td>386825</td>
+<td>534122</td>
+<td>50000</td>
+<td>109691088851544</td>
+<td>0</td>
+<td>165329955974541</td>
+<td>948455304814757</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>111929682501575</td>
+<td>26706100000</td>
+<td>98</td>
+<td>1113785260789298</td>
+<td>14.84</td>
+<td>85.16</td>
+</tr>
+<tr><td>2004</td>
+<td>292048524</td>
+<td>421029</td>
+<td>661469</td>
+<td>50000</td>
+<td>120501680050972</td>
+<td>0</td>
+<td>167789173934765</td>
+<td>1068956984865729</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>122960898011196</td>
+<td>33073450000</td>
+<td>98</td>
+<td>1236746158800494</td>
+<td>13.57</td>
+<td>86.43</td>
+</tr>
+<tr><td>2005</td>
+<td>294767294</td>
+<td>458258</td>
+<td>531720</td>
+<td>50000</td>
+<td>132377881201575</td>
+<td>0</td>
+<td>170490763347042</td>
+<td>1201334866067304</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>135079470613852</td>
+<td>26586000000</td>
+<td>98</td>
+<td>1371825629414346</td>
+<td>12.43</td>
+<td>87.57</td>
+</tr>
+<tr><td>2006</td>
+<td>297511374</td>
+<td>498778</td>
+<td>520906</td>
+<td>50000</td>
+<td>145424285538953</td>
+<td>0</td>
+<td>173458605909061</td>
+<td>1346759151606257</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>148392128100972</td>
+<td>26045300000</td>
+<td>98</td>
+<td>1520217757515318</td>
+<td>11.41</td>
+<td>88.59</td>
+</tr>
+<tr><td>2007</td>
+<td>300281000</td>
+<td>542881</td>
+<td>526378</td>
+<td>50000</td>
+<td>159756512569780</td>
+<td>0</td>
+<td>176718942900281</td>
+<td>1506515664176037</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>163016849561000</td>
+<td>26318900000</td>
+<td>98</td>
+<td>1683234607076318</td>
+<td>10.5</td>
+<td>89.5</td>
+</tr>
+<tr><td>2008</td>
+<td>303076408</td>
+<td>590885</td>
+<td>232907</td>
+<td>50000</td>
+<td>175501637274258</td>
+<td>0</td>
+<td>180300608967103</td>
+<td>1682017301450295</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>179083303341080</td>
+<td>11645350000</td>
+<td>98</td>
+<td>1862317910417398</td>
+<td>9.68</td>
+<td>90.32</td>
+</tr>
+<tr><td>2009</td>
+<td>305897840</td>
+<td>643132</td>
+<td>382086</td>
+<td>50000</td>
+<td>192798035842182</td>
+<td>0</td>
+<td>184235262759801</td>
+<td>1874815337292477</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>196732689634880</td>
+<td>19104300000</td>
+<td>98</td>
+<td>2059050600052278</td>
+<td>8.95</td>
+<td>91.05</td>
+</tr>
+<tr><td>2010</td>
+<td>308745538</td>
+<td>700000</td>
+<td>636527</td>
+<td>50000</td>
+<td>211799439068000</td>
+<td>0</td>
+<td>188557700291801</td>
+<td>2086614776360477</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>216121876600000</td>
+<td>31826350000</td>
+<td>98</td>
+<td>2275172476652278</td>
+<td>8.29</td>
+<td>91.71</td>
+</tr>
+<tr><td>2011</td>
+<td>310944106</td>
+<td>735628</td>
+<td>670044</td>
+<td>50000</td>
+<td>224164406992397</td>
+<td>0</td>
+<td>193132484107972</td>
+<td>2310779183352874</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>228739190808568</td>
+<td>33502200000</td>
+<td>98</td>
+<td>2503911667460846</td>
+<td>7.71</td>
+<td>92.29</td>
+</tr>
+<tr><td>2012</td>
+<td>313158330</td>
+<td>773069</td>
+<td>509112</td>
+<td>50000</td>
+<td>237251137074475</td>
+<td>0</td>
+<td>197974344048267</td>
+<td>2548030320427349</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>242092997014770</td>
+<td>25455600000</td>
+<td>98</td>
+<td>2746004664475616</td>
+<td>7.21</td>
+<td>92.79</td>
+</tr>
+<tr><td>2013</td>
+<td>315388321</td>
+<td>812415</td>
+<td>496599</td>
+<td>50000</td>
+<td>251101678749111</td>
+<td>0</td>
+<td>203098868104371</td>
+<td>2799131999176460</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>256226202805215</td>
+<td>24829950000</td>
+<td>98</td>
+<td>3002230867280831</td>
+<td>6.76</td>
+<td>93.24</td>
+</tr>
+<tr><td>2014</td>
+<td>317634192</td>
+<td>853764</td>
+<td>476298</td>
+<td>50000</td>
+<td>265760945532714</td>
+<td>0</td>
+<td>208522560870345</td>
+<td>3064892944709174</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>271184638298688</td>
+<td>23814900000</td>
+<td>98</td>
+<td>3273415505579519</td>
+<td>6.37</td>
+<td>93.63</td>
+</tr>
+<tr><td>2015</td>
+<td>319896056</td>
+<td>897218</td>
+<td>443823</td>
+<td>50000</td>
+<td>281276169580764</td>
+<td>0</td>
+<td>214262890861789</td>
+<td>3346169114289938</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>287016499572208</td>
+<td>22191150000</td>
+<td>98</td>
+<td>3560432005151727</td>
+<td>6.02</td>
+<td>93.98</td>
+</tr>
+<tr><td>2016</td>
+<td>322174026</td>
+<td>942883</td>
+<td>414269</td>
+<td>50000</td>
+<td>297696963913819</td>
+<td>0</td>
+<td>220338339104928</td>
+<td>3643866078203757</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>303772412156958</td>
+<td>20713450000</td>
+<td>98</td>
+<td>3864204417308685</td>
+<td>5.7</td>
+<td>94.3</td>
+</tr>
+<tr><td>2017</td>
+<td>324468218</td>
+<td>990873</td>
+<td>452122</td>
+<td>50000</td>
+<td>315076660642828</td>
+<td>0</td>
+<td>226768475036414</td>
+<td>3958942738846585</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>321506796574314</td>
+<td>22606100000</td>
+<td>98</td>
+<td>4185711213882999</td>
+<td>5.42</td>
+<td>94.58</td>
+</tr>
+<tr><td>2018</td>
+<td>326778747</td>
+<td>1041305</td>
+<td>560013</td>
+<td>50000</td>
+<td>333470816281938</td>
+<td>0</td>
+<td>233574001899311</td>
+<td>4292413555128523</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>340276343144835</td>
+<td>28000650000</td>
+<td>98</td>
+<td>4525987557027834</td>
+<td>5.16</td>
+<td>94.84</td>
+</tr>
+<tr><td>2019</td>
+<td>329105729</td>
+<td>1094304</td>
+<td>547837</td>
+<td>50000</td>
+<td>352938881354264</td>
+<td>2266305000</td>
+<td>240779102517663</td>
+<td>4645350170177787</td>
+<td>life+70y</td>
+<td>1</td>
+<td>1923 renewed works enter PD</td>
+<td>360141715667616</td>
+<td>27391850000</td>
+<td>98</td>
+<td>4886129272695450</td>
+<td>4.93</td>
+<td>95.07</td>
+</tr>
+<tr><td>2020</td>
+<td>331449281</td>
+<td>1150000</td>
+<td>367307</td>
+<td>50000</td>
+<td>373543339687000</td>
+<td>2470650000</td>
+<td>248404906630663</td>
+<td>5018891039214787</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>381166673150000</td>
+<td>18365350000</td>
+<td>98</td>
+<td>5267295945845450</td>
+<td>4.72</td>
+<td>95.28</td>
+</tr>
+<tr><td>2021</td>
+<td>333223342</td>
+<td>1173741</td>
+<td>403593</td>
+<td>50000</td>
+<td>383295540689174</td>
+<td>2517945000</td>
+<td>256229782548911</td>
+<td>5402184061958961</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>391117898662422</td>
+<td>20179650000</td>
+<td>98</td>
+<td>5658413844507872</td>
+<td>4.53</td>
+<td>95.47</td>
+</tr>
+<tr><td>2022</td>
+<td>335006898</td>
+<td>1197971</td>
+<td>484589</td>
+<td>50000</td>
+<td>393301977631879</td>
+<td>2702685000</td>
+<td>264259056205990</td>
+<td>5795483336905840</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>401328548603958</td>
+<td>24229450000</td>
+<td>98</td>
+<td>6059742393111830</td>
+<td>4.36</td>
+<td>95.64</td>
+</tr>
+<tr><td>2023</td>
+<td>336800000</td>
+<td>1222702</td>
+<td>441526</td>
+<td>50000</td>
+<td>403569912928000</td>
+<td>2802840000</td>
+<td>272497979717990</td>
+<td>6199050446993840</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>411806033600000</td>
+<td>22076300000</td>
+<td>98</td>
+<td>6471548426711830</td>
+<td>4.21</td>
+<td>95.79</td>
+</tr>
+<tr><td>2024</td>
+<td>340100000</td>
+<td>1247943</td>
+<td>424155</td>
+<td>50000</td>
+<td>415936906014000</td>
+<td>2950725000</td>
+<td>280989438728990</td>
+<td>6614984402282840</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>424425414300000</td>
+<td>21207750000</td>
+<td>98</td>
+<td>6895973841011830</td>
+<td>4.07</td>
+<td>95.93</td>
+</tr>
+<tr><td>2025</td>
+<td>341800000</td>
+<td>1273706</td>
+<td>415780</td>
+<td>50000</td>
+<td>426645656584000</td>
+<td>2469990000</td>
+<td>289698962934990</td>
+<td>7041627588876840</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (auto; no notice)</td>
+<td>435352710800000</td>
+<td>20789000000</td>
+<td>98</td>
+<td>7331326551811830</td>
+<td>3.95</td>
+<td>96.05</td>
+</tr>
+<tr><td>2026</td>
+<td>342300000</td>
+<td>1300000</td>
+<td>416000</td>
+<td>50000</td>
+<td>436090200000000</td>
+<td>2626875000</td>
+<td>298601389809990</td>
+<td>7477715162001840</td>
+<td>life+70y</td>
+<td>1</td>
+<td>Berne (2026 reg est.)</td>
+<td>444990000000000</td>
+<td>20800000000</td>
+<td>98</td>
+<td>7776316551811830</td>
+<td>3.84</td>
+<td>96.16</td>
+</tr></tbody>
+ </table>
+<div class="scrollSection"><h1 id="particle72" class="scrollParagraph">Methodology</h1>
+</div>
+<p id="particle74" class="scrollParagraph">The chart above is rendered directly from the table above.</p>
+<ul ><li id="particle76" ><strong>Scope ("composed information")</strong>: Original, human-authored, copyrightable expression fixed in a tangible medium and published or shared in the United States—books, newspapers, periodicals, pamphlets, sheet music, scripts, software source code, websites, forums, newsletters, social posts, and shared transcripts. Non-copyrightable material (raw facts, short phrases, federal government works under 17 U.S.C. § 105, and purely AI-generated output without human authorship) is excluded. Before 1978, purely unpublished private manuscripts had perpetual state common-law protection until publication; this model tracks published and shared expression, where omission of statutory formalities placed works directly into the public domain.</li>
+<li id="particle77" ><strong>Token conversion</strong>: Measured in standard BPE tokens at ~1.33 tokens per word (~750 words per 1,000 tokens; a 75,000-word book ≈ 100,000 tokens). Estimated per-capita composition rises from 200 tokens/person/year in 1800 (hand-press era, ~50% total literacy) to 2,500 in 1900 (Linotype, typewriters, mass newspapers), 10,000 in 1950, 25,000 in 1975, 90,000 in 1990 (PCs, email), 300,000 in 2000 (consumer web), and 1,300,000 in 2026 (mobile, social, code, docs—human-authored share only).</li>
+<li id="particle78" ><strong>Population</strong>: Exact U.S. Census Bureau decennial counts (1800–2020) and Vintage 2024/2026 national estimates (2023–2026; 342.3M in 2026), with smooth exponential interpolation for intercensal years.</li>
+<li id="particle79" ><strong>Copyright registrations</strong>: Exact annual totals for 1870–2025 from the U.S. Copyright Office FY 2025 Annual Report (p. 16; 1976 combines FY 1976 and the Jul–Sep 1976 fiscal transition quarter). For 1800–1869, the U.S. Copyright Office's 150,000 estimated District Court registrations for 1790–1869 (Martin A. Roberts, Library of Congress, 1939) are distributed smoothly up to 1870's 5,600. 2026 is estimated at 416,000 (flat with FY 2025's 415,780). Each registered work is estimated at an average of 50,000 tokens (~37,500 words across books, periodicals, music, drama, and software).</li>
+<li id="particle80" ><strong>Statutory regimes, renewals & expirations</strong>: Under the 1790, 1831, and 1870 Acts (1800–1908), federal copyright required registration + notice, with 14+14y (1800–1830, ~5% renewal) and 28+14y (1831–1908, ~10% renewal) terms. Under the 1909 Act (1909–1977), copyright attached on publication with notice; we apply a 2× multiplier to registered tokens to account for noticed-but-unregistered published works, and a 15% renewal rate at year 28 (Barbara Ringer, USCO Study No. 31, 1960; Landes & Posner, 2003). Works from 1923–1963 that were renewed received extensions to 95 years (expiring starting 2019); works from 1964–1977 were auto-renewed by the 1992 Act for 95 years. From 1978–1988 (1976 Act), automatic fixation with curable notice rules captures an estimated 85% of new copyrightable tokens. From 1989–2026 (Berne Act), notice is eliminated and ~98% of new copyrightable human expression is copyrighted on creation (leaving only ~2% explicitly dedicated to the public domain via CC0/Unlicense; permissive licenses like MIT and CC-BY remain copyrighted).</li>
+<li id="particle81" ><strong>Cumulative stock vs. annual flow</strong>: The 1976 Act flipped the <strong>annual</strong> share of new works overnight in 1978 (from >99% public domain to 15%, then 2% in 1989). Because the chart plots <strong>cumulative</strong> stock since 1800, the 178-year pre-1978 public domain reservoir does not vanish in a single year—instead, it is overwhelmed over the following two decades as digital-era output explodes under automatic copyright, falling from 99.3% in 1977 to 48.6% in 1990, 19.7% in 2000, and 3.8% in 2026.</li></ul>
+<br>
+<center><p id="particle94" class="scrollParagraph"></p>
+<br><br>
+<p id="particle99" class="abstractTextLinkParser" class="abstractTextLinkParser"><a href="https://twitter.com/breckyunits">Follow me on X</a></p>
+<br>
+<p id="particle101" class="abstractTextLinkParser" class="abstractTextLinkParser"><a href="https://28.breck.lol">28</a></p>
+<br>
+</center><a href="https://github.com/breck7/breck.lol/blob/main/public-domain-in-one-chart.scroll" class="abstractTextLinkParser">Edit</a></div>
+
+<div class="scrollSnippetContainer"><style>html, body, h1,h2,h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;}</style>
+<style>:root {
+ --scrollColorBackground: #faf8f3;
+ --scrollColorText: #242622;
+ --scrollColorLink: #245b68;
+ --scrollColorSubdued: #62665f;
+ --scrollSurfaceRgb: 210, 207, 197;
+ --scrollPrimaryRgb: 36, 91, 104;
+}
+h1.printTitleParser, .scrollSection h2, .scrollSection h3, .scrollSection h4 {
+ font-family: Georgia, "Times New Roman", serif;
+ line-height: 1.2;
+ text-wrap: pretty;
+}
+.scrollParagraph {
+ line-height: 1.5;
+}
+.scrollColumns {
+ column-rule: 1px solid #dedbd2;
+}
+.scrollSnippetContainer + .scrollSnippetContainer {
+ border-top: 1px solid #dedbd2;
+}
+nav.scrollNavParser {
+ border-top: 1px solid #dedbd2;
+ border-bottom: 1px solid #dedbd2;
+ padding: 5px 0;
+ line-height: 1.6;
+}
+.printDateParser, .printAuthorsParser, .scrollDateline {
+ color: var(--scrollColorSubdued);
+}
+.scrollParagraph a {
+ text-decoration-color: #94afb2;
+ text-underline-offset: 0.15em;
+}
+a:hover {
+ color: #163e48;
+ text-decoration-color: currentColor;
+}
+a:focus-visible {
+ outline: 2px solid #245b68;
+ outline-offset: 2px;
+}
+::selection {
+ background: #d9e6df;
+ color: #242622;
+}</style>
+<style>img {border: 2px solid #e9e9e9; border-radius: 5px;}</style>
+<style>.scrollParagraph { text-align: left; }</style>
 <div class="scrollSection"><h1 id="particle42" class="printTitleParser"><a href="ideaArena.html">The Idea Arena</a></h1>
 <p id="particle10" class="printAuthorsParser">by <a href="https://twitter.com/breckyunits">Breck Yunits</a></p>
 <div class="printDateParser">December 13, 2026</div>
@@ -3931,7 +8564,7 @@ a:focus-visible {
 <p id="particle56" class="scrollParagraph">I gave these microverses names: Hairfield, Bloodland, Mitotown, Viralworld, Proteinplace, Moleculeville, Atomboro.</p>
 <p id="particle58" class="scrollParagraph">And that just gets us to the atomic level. But there are many more lands beyond that we cannot see. It may be closer to the beginning than the end.</p>
 <div class="abstractDinkusParser"><span>*</span></div>
-<table id="table76" class="scrollTable">
+<table id="table77" class="scrollTable">
  <thead><tr><th>name</th>
 
 <th>microverse</th>
@@ -5325,39 +9958,40 @@ a:focus-visible {
 <div class="abstractDinkusParser"><span>⁂</span></div>
 <div class="scrollSection"><h1 id="particle84" class="scrollParagraph">Related posts</h1>
 </div>
-<ul ><li id="particle112" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
-<li id="particle113" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
-<li id="particle114" ><a href="infosphere.html">The Infosphere (2025)</a></li>
-<li id="particle115" ><a href="move.html">Movement (2025)</a></li>
-<li id="particle116" ><a href="basic.html">You Steal Your Software (2025)</a></li>
-<li id="particle117" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
-<li id="particle118" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
-<li id="particle119" ><a href="ownedAir.html">Owned Air (2025)</a></li>
-<li id="particle120" ><a href="ipResponsibility.html">All the benefits of property; none of the responsibility (2025)</a></li>
-<li id="particle121" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
-<li id="particle122" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
-<li id="particle123" ><a href="thePermissionFunction.html">The Permission Function (2024)</a></li>
-<li id="particle124" ><a href="writeable.html">Writeable (2024)</a></li>
-<li id="particle125" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
-<li id="particle126" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
-<li id="particle127" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
-<li id="particle128" ><a href="ipdd.html">IPDD (2024)</a></li>
-<li id="particle129" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
-<li id="particle130" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
-<li id="particle131" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
-<li id="particle132" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
-<li id="particle133" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
-<li id="particle134" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
-<li id="particle135" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
-<li id="particle136" ><a href="safeFs.html">SafeFS (2023)</a></li>
-<li id="particle137" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
-<li id="particle138" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
-<li id="particle139" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
-<li id="particle140" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
-<li id="particle141" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
-<li id="particle142" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
-<li id="particle143" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
-<li id="particle144" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
+<ul ><li id="particle112" ><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976 (2026)</a></li>
+<li id="particle113" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
+<li id="particle114" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
+<li id="particle115" ><a href="infosphere.html">The Infosphere (2025)</a></li>
+<li id="particle116" ><a href="move.html">Movement (2025)</a></li>
+<li id="particle117" ><a href="basic.html">You Steal Your Software (2025)</a></li>
+<li id="particle118" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
+<li id="particle119" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
+<li id="particle120" ><a href="ownedAir.html">Owned Air (2025)</a></li>
+<li id="particle121" ><a href="ipResponsibility.html">All the benefits of property; none of the responsibility (2025)</a></li>
+<li id="particle122" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
+<li id="particle123" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
+<li id="particle124" ><a href="thePermissionFunction.html">The Permission Function (2024)</a></li>
+<li id="particle125" ><a href="writeable.html">Writeable (2024)</a></li>
+<li id="particle126" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
+<li id="particle127" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
+<li id="particle128" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
+<li id="particle129" ><a href="ipdd.html">IPDD (2024)</a></li>
+<li id="particle130" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
+<li id="particle131" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
+<li id="particle132" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
+<li id="particle133" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
+<li id="particle134" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
+<li id="particle135" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
+<li id="particle136" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
+<li id="particle137" ><a href="safeFs.html">SafeFS (2023)</a></li>
+<li id="particle138" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
+<li id="particle139" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
+<li id="particle140" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
+<li id="particle141" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
+<li id="particle142" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
+<li id="particle143" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
+<li id="particle144" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
+<li id="particle145" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
 <br>
 <center><p id="particle99" class="scrollParagraph"></p>
 <br><br>
@@ -5437,39 +10071,40 @@ a:focus-visible {
 <div class="abstractDinkusParser"><span>⁂</span></div>
 <div class="scrollSection"><h1 id="particle67" class="scrollParagraph">Related posts</h1>
 </div>
-<ul ><li id="particle95" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
-<li id="particle96" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
-<li id="particle97" ><a href="infosphere.html">The Infosphere (2025)</a></li>
-<li id="particle98" ><a href="move.html">Movement (2025)</a></li>
-<li id="particle99" ><a href="basic.html">You Steal Your Software (2025)</a></li>
-<li id="particle100" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
-<li id="particle101" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
-<li id="particle102" ><a href="ownedAir.html">Owned Air (2025)</a></li>
-<li id="particle103" ><a href="ic.html">Information Cleaner (2025)</a></li>
-<li id="particle104" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
-<li id="particle105" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
-<li id="particle106" ><a href="thePermissionFunction.html">The Permission Function (2024)</a></li>
-<li id="particle107" ><a href="writeable.html">Writeable (2024)</a></li>
-<li id="particle108" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
-<li id="particle109" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
-<li id="particle110" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
-<li id="particle111" ><a href="ipdd.html">IPDD (2024)</a></li>
-<li id="particle112" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
-<li id="particle113" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
-<li id="particle114" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
-<li id="particle115" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
-<li id="particle116" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
-<li id="particle117" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
-<li id="particle118" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
-<li id="particle119" ><a href="safeFs.html">SafeFS (2023)</a></li>
-<li id="particle120" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
-<li id="particle121" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
-<li id="particle122" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
-<li id="particle123" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
-<li id="particle124" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
-<li id="particle125" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
-<li id="particle126" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
-<li id="particle127" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
+<ul ><li id="particle95" ><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976 (2026)</a></li>
+<li id="particle96" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
+<li id="particle97" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
+<li id="particle98" ><a href="infosphere.html">The Infosphere (2025)</a></li>
+<li id="particle99" ><a href="move.html">Movement (2025)</a></li>
+<li id="particle100" ><a href="basic.html">You Steal Your Software (2025)</a></li>
+<li id="particle101" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
+<li id="particle102" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
+<li id="particle103" ><a href="ownedAir.html">Owned Air (2025)</a></li>
+<li id="particle104" ><a href="ic.html">Information Cleaner (2025)</a></li>
+<li id="particle105" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
+<li id="particle106" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
+<li id="particle107" ><a href="thePermissionFunction.html">The Permission Function (2024)</a></li>
+<li id="particle108" ><a href="writeable.html">Writeable (2024)</a></li>
+<li id="particle109" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
+<li id="particle110" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
+<li id="particle111" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
+<li id="particle112" ><a href="ipdd.html">IPDD (2024)</a></li>
+<li id="particle113" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
+<li id="particle114" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
+<li id="particle115" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
+<li id="particle116" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
+<li id="particle117" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
+<li id="particle118" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
+<li id="particle119" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
+<li id="particle120" ><a href="safeFs.html">SafeFS (2023)</a></li>
+<li id="particle121" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
+<li id="particle122" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
+<li id="particle123" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
+<li id="particle124" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
+<li id="particle125" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
+<li id="particle126" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
+<li id="particle127" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
+<li id="particle128" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
 <br>
 <center><p id="particle82" class="scrollParagraph"></p>
 <br><br>
@@ -5778,39 +10413,40 @@ a:focus-visible {
 <p id="particle82" class="scrollParagraph">Similarly, to survive, humans need to abolish the Permission Function.</p>
 <div class="abstractDinkusParser"><span>⁂</span></div>
 <div class="scrollSection"><h1 id="particle86" class="scrollParagraph">Related Posts</h1>
-<ul ><li id="particle113" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
-<li id="particle114" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
-<li id="particle115" ><a href="infosphere.html">The Infosphere (2025)</a></li>
-<li id="particle116" ><a href="move.html">Movement (2025)</a></li>
-<li id="particle117" ><a href="basic.html">You Steal Your Software (2025)</a></li>
-<li id="particle118" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
-<li id="particle119" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
-<li id="particle120" ><a href="ownedAir.html">Owned Air (2025)</a></li>
-<li id="particle121" ><a href="ic.html">Information Cleaner (2025)</a></li>
-<li id="particle122" ><a href="ipResponsibility.html">All the benefits of property; none of the responsibility (2025)</a></li>
-<li id="particle123" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
-<li id="particle124" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
-<li id="particle125" ><a href="writeable.html">Writeable (2024)</a></li>
-<li id="particle126" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
-<li id="particle127" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
-<li id="particle128" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
-<li id="particle129" ><a href="ipdd.html">IPDD (2024)</a></li>
-<li id="particle130" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
-<li id="particle131" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
-<li id="particle132" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
-<li id="particle133" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
-<li id="particle134" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
-<li id="particle135" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
-<li id="particle136" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
-<li id="particle137" ><a href="safeFs.html">SafeFS (2023)</a></li>
-<li id="particle138" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
-<li id="particle139" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
-<li id="particle140" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
-<li id="particle141" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
-<li id="particle142" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
-<li id="particle143" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
-<li id="particle144" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
-<li id="particle145" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
+<ul ><li id="particle113" ><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976 (2026)</a></li>
+<li id="particle114" ><a href="theEasiestJob.html">Information is the Easiest Job (2025)</a></li>
+<li id="particle115" ><a href="ads.html">How to get rid of advertising (2025)</a></li>
+<li id="particle116" ><a href="infosphere.html">The Infosphere (2025)</a></li>
+<li id="particle117" ><a href="move.html">Movement (2025)</a></li>
+<li id="particle118" ><a href="basic.html">You Steal Your Software (2025)</a></li>
+<li id="particle119" ><a href="copyrightIsDishonest.html">The Consultation Problem and Why Copyright is Dishonest at its Core (2025)</a></li>
+<li id="particle120" ><a href="dirtySecret.html">Tech's Dirty Secret (2025)</a></li>
+<li id="particle121" ><a href="ownedAir.html">Owned Air (2025)</a></li>
+<li id="particle122" ><a href="ic.html">Information Cleaner (2025)</a></li>
+<li id="particle123" ><a href="ipResponsibility.html">All the benefits of property; none of the responsibility (2025)</a></li>
+<li id="particle124" ><a href="optimizingForTruth.html">Optimizing for Truth (2025)</a></li>
+<li id="particle125" ><a href="aNewCoatOfPaint.html">A New Coat of Paint (2025)</a></li>
+<li id="particle126" ><a href="writeable.html">Writeable (2024)</a></li>
+<li id="particle127" ><a href="copyrightIsAMindVirus.html">Copyright is a mind virus (2024)</a></li>
+<li id="particle128" ><a href="patentsArePoison.html">Patents are Poison (2024)</a></li>
+<li id="particle129" ><a href="eta.html">ETA!: A Measure of Evolution (2024)</a></li>
+<li id="particle130" ><a href="ipdd.html">IPDD (2024)</a></li>
+<li id="particle131" ><a href="omniRestaurant.html">The Omni Restaurant (2024)</a></li>
+<li id="particle132" ><a href="digitalCopyright.html">The law favors AI over humans (2024)</a></li>
+<li id="particle133" ><a href="aScientistGoesToHeaven.html">Three Scientists Go To Heaven (2024)</a></li>
+<li id="particle134" ><a href="whyDoWeSubsidizeLies.html">Why do we subsidize lies? (2024)</a></li>
+<li id="particle135" ><a href="a-mathematical-model-of-copyright.html">A Mathematical Model of Copyright (2023)</a></li>
+<li id="particle136" ><a href="enchained-symbols.html">Enchained Symbols (2023)</a></li>
+<li id="particle137" ><a href="a-public-domain-human.html">A Public Domain Human (2023)</a></li>
+<li id="particle138" ><a href="safeFs.html">SafeFS (2023)</a></li>
+<li id="particle139" ><a href="misinformationOrFakeNewsNeuralNetwork.html">Training a neural network to spot misinformation, fake news, and propaganda from a single image (2022)</a></li>
+<li id="particle140" ><a href="cancer-and-copyright.html">Cancer and Copyright (2022)</a></li>
+<li id="particle141" ><a href="how-the-public-domain-can-win.html">How the public domain can win (2022)</a></li>
+<li id="particle142" ><a href="aaron.html">Aaron's Amendment (2021)</a></li>
+<li id="particle143" ><a href="the-public-domain-publishing-company.html">The Public Domain Publishing Company (2021)</a></li>
+<li id="particle144" ><a href="an-unpopular-phrase.html">An Unpopular Phrase (2020)</a></li>
+<li id="particle145" ><a href="dataset-needed.html">Dataset Needed (2020)</a></li>
+<li id="particle146" ><a href="dreaming-of-a-data-checked-language.html">Dreaming of a Logic Checked Language (2020)</a></li></ul>
 </div>
 <br>
 <center><p id="particle100" class="scrollParagraph"></p>
@@ -7253,7 +11889,7 @@ a:focus-visible {
 <p id="particle57" class="scrollParagraph">Building these microprograms, aka <em>microprogramming</em>, is different than traditional programming. Microprogramming is more like gardening: one is constantly introducing new microprograms and removing microprograms that aren't thriving. Microprogramming is like organic city growth, whereas programming is like top-down centralized city planning. Microprogramming is putting the necessary microprograms in a petri dish, applying natural selection over time until they can beautifully and most simply solve your problem.</p>
 <div class="abstractDinkusParser"><span>*</span></div>
 <p id="particle61" class="scrollParagraph">In a microprogram every line of code can be its own program.</p>
-<table id="table77" class="scrollTable">
+<table id="table78" class="scrollTable">
  <thead><tr><th>Type</th>
 
 <th>Files</th>
@@ -7739,8 +12375,8 @@ a:focus-visible {
 <p id="particle48" class="scrollParagraph">It's the best $99 I've spent all year.</p>
 <div class="abstractDinkusParser"><span>*</span></div>
 <div class="scrollSection"><h2 id="particle52" class="scrollParagraph">Since you loaded this page you could have performed</h2>
-<p id="particle53" class="scrollParagraph"><span id="counter78" title="0">0</span><script>setInterval(()=>{ const el = document.getElementById('counter78'); el.title = parseFloat(el.title) + 0.1; el.textContent = Math.floor(parseFloat(el.title)).toLocaleString()}, 100)</script> coin tosses</p>
-<p id="particle54" class="scrollParagraph"><span id="counter79" title="0">0</span><script>setInterval(()=>{ const el = document.getElementById('counter79'); el.title = parseFloat(el.title) + 1680; el.textContent = Math.floor(parseFloat(el.title)).toLocaleString()}, 100)</script> hebner hops</p>
+<p id="particle53" class="scrollParagraph"><span id="counter79" title="0">0</span><script>setInterval(()=>{ const el = document.getElementById('counter79'); el.title = parseFloat(el.title) + 0.1; el.textContent = Math.floor(parseFloat(el.title)).toLocaleString()}, 100)</script> coin tosses</p>
+<p id="particle54" class="scrollParagraph"><span id="counter80" title="0">0</span><script>setInterval(()=>{ const el = document.getElementById('counter80'); el.title = parseFloat(el.title) + 1680; el.textContent = Math.floor(parseFloat(el.title)).toLocaleString()}, 100)</script> hebner hops</p>
 </div>
 <div class="abstractDinkusParser"><span>*</span></div>
 <video src="galtonBoard.mp4" controls loop autoplay></video>
@@ -7924,13 +12560,13 @@ a:focus-visible {
 </div>
 <br><br>
 <center><p id="particle62" class="scrollParagraph"></p>
-<div class="scrollKatex" id="80">R(C) =  P(C) \times M(C)</div>
+<div class="scrollKatex" id="81">R(C) =  P(C) \times M(C)</div>
 </center>
 <br><br>
 <p id="particle69" class="scrollParagraph">RPM states that <span  class="scrollKatex">R</span>, the reliability of a chain, is the number of particles <span  class="scrollKatex">P</span> times the number of independent mirrors of the chain <span  class="scrollKatex">M</span>.</p>
 <div class="abstractDinkusParser"><span>*</span></div>
 <center><p id="particle73" class="scrollParagraph"></p>
-<div class="scrollKatex" id="81">Reliability(Chain) =  Particles(Chain) \times Mirrors(Chain)</div>
+<div class="scrollKatex" id="82">Reliability(Chain) =  Particles(Chain) \times Mirrors(Chain)</div>
 </center>
 <div class="abstractDinkusParser"><span>*</span></div>
 <p id="particle78" class="scrollParagraph">Chains that are mirrored more with more history are more reliable.</p>
@@ -9580,7 +14216,7 @@ a:focus-visible {
 <p id="particle48" class="scrollParagraph"><span class="scrollDateline">May 31, 2024 — </span>Yesterday, on a plane, I found an equation I sought for a decade.</p>
 <br>
 <center><p id="particle51" class="scrollParagraph"></p>
-<div class="scrollKatex" id="82">P = {T^{C^R}}^I</div>
+<div class="scrollKatex" id="83">P = {T^{C^R}}^I</div>
 <br>
 </center>
 <p id="particle57" class="scrollParagraph">PTCRI describes the potential of a programming syntax.</p>
@@ -10100,7 +14736,7 @@ a:focus-visible {
 <div class="scrollSection"><h1 id="particle59" class="scrollParagraph">Highlighted Reader Comments</h1>
 </div>
 <blockquote id="particle61" class="scrollQuote">I can have a far wider selection of electronic components delivered overnight for cheaper from Amazon, Mouser or Digikey. The need for a brick and mortar electronics store is long over. Time marches on. - <a href="https://www.reddit.com/r/electronics/comments/1d0zfcf/comment/l5rhzcz/">rriggsco</a></blockquote>
-<table id="table83" class="scrollTable">
+<table id="table84" class="scrollTable">
  <thead><tr><th>Year</th>
 
 <th>ElectronicsManufacturing</th>
@@ -10248,7 +14884,7 @@ a:focus-visible {
 <td>412</td>
 </tr></tbody>
  </table>
-<table id="table84" class="scrollTable">
+<table id="table85" class="scrollTable">
  <thead><tr><th>Name</th>
 
 <th>Year</th>
@@ -13872,7 +18508,7 @@ a:focus-visible {
 </div>
 <p id="particle47" class="scrollParagraph"><span class="scrollDateline">June 13, 2023 — </span>I often write about the <a href="if-stories-are-lies-why-do-they-work.html">unreliability of narratives</a>. It is even worse than I thought. Trying to write a narrative of one's own life in the traditional way is impossible. I am writing a narrative of my past year and realized while there is a single thread about <strong>where</strong> my body was and <strong>what</strong> I was doing there are <em>multiple</em> independent threads explaining the <strong>why</strong>.</p>
 <p id="particle49" class="scrollParagraph">Luckily I now know this is what the science predicts! Specifically, Marvin Minsky's <a href="marvin-minsky.html">Society of Mind model</a>.</p>
-<div class="scrollKatex" id="85"></div>
+<div class="scrollKatex" id="86"></div>
 <div class="scrollSection"><h1 id="particle55" class="scrollParagraph">The Model</h1>
 <p id="particle56" class="scrollParagraph">You have a body <span  class="scrollKatex">B</span> and mind <span  class="scrollKatex">M</span> and inside your mind are a number of <em>neural agents</em> running simultaneously: <span  class="scrollKatex">M = \set{A_1, \mathellipsis, A_n}</span>. Let's say each agent has an activation energy and at any one moment the agent with the most activation energy gets to drive what your body <span  class="scrollKatex">B</span> does. It is very easy to see what your body does. But figuring out the why is harder, because we don't get to see which <span  class="scrollKatex">A_i</span> is in charge.</p>
 </div>
@@ -14438,7 +19074,7 @@ a:focus-visible {
 </div>
 <p id="particle58" class="scrollParagraph">Minsky's view of the mind is one composed of a "<em>society</em> of tiny components that are themselves mindless". A person is a collection of agents, which are like programs and processes. Outputs from some agents may be inputs for others. Mathematically it could be modeled very roughly like this:</p>
 <style>.scrollKatex {text-align: center; margin: 1em;}</style>
-<div class="scrollKatex" id="86">Mind = P_{A_1} \circ P_{A_2} \circ \ldots \circ P_{A_N}</div>
+<div class="scrollKatex" id="87">Mind = P_{A_1} \circ P_{A_2} \circ \ldots \circ P_{A_N}</div>
 <p id="particle64" class="scrollParagraph">Where <em>P</em> represents a running process of an agent and <em>N</em> is the number of agents that constitute a mind/person.</p>
 <p id="particle66" class="scrollParagraph"><em>N</em> might be very large. Minsky says hundreds in his talks, which might actually be a lower bound. If someone formed a new agent everyday, on average, it could be over ten thousand by the age of 30. If it took 1 million neurons to form one "agent" we could have 100,000 agents—the range of possibilities is large. Minsky's ideas are a conceptual framework, and it's up to science to figure out whether the agents model is correct and how many there might be<a href="#note1" class="scrollNoteLink" id="noteUsage1"><sup>[1]</sup></a>.</p>
 <p id="particle68" class="scrollParagraph">But I don't want to use too much of your time to give you a second hand regurgitation of his ideas.</p>
@@ -18376,7 +23012,7 @@ a:focus-visible {
 <p id="particle95" class="scrollParagraph"><span class="scrollDateline">April 28, 2024 — </span><i>Update: I finally got around to making a chart with this data and adding colors to the keys.</i></p>
 <hr>
 <details><summary id="particle103" >Dataset</summary>
-<table id="table87" class="scrollTable">
+<table id="table88" class="scrollTable">
  <thead><tr><th>symbol</th>
 
 <th>year</th>
@@ -21215,7 +25851,7 @@ sf San Francisco</code>
 <p id="note6" class="scrollParagraph"><a class="scrollFootNoteUsageLink" href="#noteUsage6">[6]</a> Roughan, Matthew, and Jonathan Tuke. "Unravelling graph-exchange file formats." arXiv preprint arXiv:1503.02781 (2015).</p>
 <p id="note7" class="scrollParagraph"><a class="scrollFootNoteUsageLink" href="#noteUsage7">[7]</a> Toida, Shunichi. "Types of Turing Machines." <a href="http://www.cs.odu.edu/~toida/nerzic/390teched/tm/othertms.html" target="_blank">http://www.cs.odu.edu/~toida/nerzic/390teched/tm/othertms.html</a> (visited in 2017).</p>
 <p id="note8" class="scrollParagraph"><a class="scrollFootNoteUsageLink" href="#noteUsage8">[8]</a> Ender, Martin. "A two-dimensional, hexagonal programming language." <a href="https://github.com/m-ender/hexagony" target="_blank">https://github.com/m-ender/hexagony</a> (visited in 2017).</p>
-<div class="scrollKatex" id="88"></div>
+<div class="scrollKatex" id="89"></div>
 <blockquote id="particle168" class="scrollQuote"><a href="https://arxiv.org/abs/1703.01192">Original published on arXiv</a></blockquote>
 <br>
 <center><p id="particle181" class="scrollParagraph"></p>
@@ -25661,7 +30297,7 @@ a:focus-visible {
 <p id="particle51" class="scrollParagraph">If your code base is growing faster than your user base, you're in trouble. You might be attacking the wrong problem. You might be letting feature creep get the past of you.</p>
 <p id="particle53" class="scrollParagraph">I thought it would be neat to compute some stats for popular open source PHP applications.</p>
 <p id="particle55" class="scrollParagraph">My results are below. I don't have any particular profound insights at the moment, but I thought I'd share my work as I'm doing it in the hopes that maybe someone else would find it useful.</p>
-<table id="table89" class="scrollTable">
+<table id="table90" class="scrollTable">
  <thead><tr><th>Name</th>
 
 <th>Directories</th>
@@ -25793,7 +30429,7 @@ a:focus-visible {
 <p id="particle51" class="scrollParagraph">Here's how it looks if you plot visits by karma score:</p>
 <figure class="scrollCaptionedFigure" style="width:483px; margin: auto;"><a href="visits_by_karma.png" target="_blank"  ><img src="visits_by_karma.png" width="483" height="291" loading="lazy"></a></figure>
 <p id="particle57" class="scrollParagraph">The Pearson Correlation is high: 0.894. Here's the raw data:</p>
-<table id="table90" class="scrollTable">
+<table id="table91" class="scrollTable">
  <thead><tr><th>Karma</th>
 
 <th>Visits</th>
@@ -27047,7 +31683,7 @@ a:focus-visible {
 <div class="scrollSection"><h1 id="particle73" class="scrollParagraph">Setting Ranges</h1>
 <p id="particle74" class="scrollParagraph">Another way to set goals is to use ranges. Set a low bar and a high bar. For example, your weekly goals might be:</p>
 </div>
-<table id="table91" class="scrollTable">
+<table id="table92" class="scrollTable">
  <thead><tr><th>LowBar</th>
 
 <th>HighBar</th>
@@ -29346,7 +33982,7 @@ a:focus-visible {
 </div>
 <p id="particle45" class="scrollParagraph"><span class="scrollDateline">July 9, 2008 — </span>It’s nice to know that more than 50% of the people  alive today have been around for longer than I have(at least for a few more years).</p>
 <p id="particle49" class="scrollParagraph"><a href="https://web.archive.org/web/20081120163150/https://www.cia.gov/library/publications/the-world-factbook/geos/xx.html">According to the World Factbook:</a></p>
-<table id="table92" class="scrollTable">
+<table id="table93" class="scrollTable">
  <thead><tr><th>Median</th>
 
 <th>Age</th>
