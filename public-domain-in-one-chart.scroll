@@ -1,0 +1,487 @@
+date 2026-12-29
+tags All IntellectualFreedom
+title The Censorship Expansion Act of 1976
+
+singleHeader.scroll
+
+# Or, the Public Domain in One Chart
+
+I made a rough chart about the public domain flip in 1976 that got thousands of likes, so I thought I'd iterate and make a second, more robust version. The truth is my first chart underestimated how bad the flip was.
+ https://x.com/breckyunits/status/2137729021953941715 thousands of likes
+ dateline
+
+For the first 188 years of the United States, almost all published information belonged to everyone by default. Copyright was an opt-in monopoly: you had to register, deposit, print a notice, and, if you still cared 14 or 28 years later, pay to renew. Almost nobody did.
+
+Then, on January 1, 1978, the Copyright Act of 1976 flipped the default. Copyright attached automatically the moment a thought was fixed in any tangible medium. Eleven years later, on March 1, 1989, the Berne Convention Implementation Act eliminated the notice requirement too.
+
+endSnippet
+
+css
+ .cw-breakout { width: min(980px, 94vw); margin: 1.5em auto 2em; margin-left: 50%; transform: translateX(-50%); }
+ .cw-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); position: relative; }
+ .cw-svg { width: 100%; height: auto; display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+ .cw-tooltip { position: absolute; pointer-events: none; background: rgba(17, 24, 39, 0.94); color: #f8fafc; padding: 8px 11px; border-radius: 6px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,0.22); opacity: 0; transition: opacity 0.12s ease; white-space: nowrap; z-index: 20; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+ .cw-table-wrap { width: min(1080px, 96vw); margin: 1em auto 2em; margin-left: 50%; transform: translateX(-50%); overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+ .cw-table-wrap table { font-size: 12px; border-collapse: collapse; width: 100%; white-space: nowrap; }
+ .cw-table-wrap th { position: sticky; top: 0; background: #f8fafc; z-index: 2; border-bottom: 2px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+ .cw-table-wrap th:first-child, .cw-table-wrap th:last-child, .cw-table-wrap td:first-child, .cw-table-wrap td:last-child { text-align: left; }
+ .cw-table-wrap td { padding: 4px 8px; border-bottom: 1px solid #f1f5f9; text-align: right; font-variant-numeric: tabular-nums; }
+
+html
+ <div class="cw-breakout">
+   <div class="cw-card">
+     <div id="copywrong-chart-mount"></div>
+     <div id="copywrong-tooltip" class="cw-tooltip"></div>
+   </div>
+ </div>
+ <script>
+ (function() {
+   function renderCopywrongChart() {
+     var mount = document.getElementById("copywrong-chart-mount");
+     var tip = document.getElementById("copywrong-tooltip");
+     if (!mount) return;
+     var table = document.querySelector("table.scrollTable") || document.querySelector("table");
+     if (!table) return;
+     // Wrap table for clean scrolling
+     if (!table.parentElement.classList.contains("cw-table-wrap")) {
+       var wrap = document.createElement("div");
+       wrap.className = "cw-table-wrap";
+       table.parentNode.insertBefore(wrap, table);
+       wrap.appendChild(table);
+     }
+     var headers = Array.from(table.querySelectorAll("thead th, tr:first-child th")).map(function(th) { return th.textContent.trim(); });
+     var idx = function(name) { return headers.indexOf(name); };
+     var iYear = idx("year"), iPd = idx("pct_public_domain"), iCopy = idx("pct_copyrighted"),
+         iNewCopy = idx("share_new_copyrighted_pct"), iComp = idx("tokens_composed"),
+         iReg = idx("copyright_registrations"), iNote = idx("regime_note");
+     if (iYear < 0 || iPd < 0) return;
+     var trs = Array.from(table.querySelectorAll("tbody tr"));
+     if (!trs.length) trs = Array.from(table.querySelectorAll("tr")).slice(1);
+     var rows = trs.map(function(tr) {
+       var tds = tr.querySelectorAll("td");
+       if (!tds.length) return null;
+       var num = function(i) { return i >= 0 && tds[i] ? parseFloat(tds[i].textContent.replace(/,/g, "")) : 0; };
+       var str = function(i) { return i >= 0 && tds[i] ? tds[i].textContent.trim() : ""; };
+       return {
+         year: num(iYear),
+         pctPd: num(iPd),
+         pctCopy: iCopy >= 0 ? num(iCopy) : +(100 - num(iPd)).toFixed(2),
+         newCopyPct: num(iNewCopy),
+         composed: num(iComp),
+         regs: num(iReg),
+         note: str(iNote)
+       };
+     }).filter(function(r) { return r && !isNaN(r.year) && !isNaN(r.pctPd); });
+     if (!rows.length) return;
+ 
+     var W = 940, H = 560;
+     var pad = { top: 50, right: 24, bottom: 56, left: 74 };
+     var pw = W - pad.left - pad.right;
+     var ph = H - pad.top - pad.bottom;
+     var minY = rows[0].year, maxY = rows[rows.length - 1].year;
+     var xOf = function(y) { return pad.left + ((y - minY) / (maxY - minY)) * pw; };
+     var yOf = function(p) { return pad.top + ((100 - p) / 100) * ph; };
+     var rowByYear = {};
+     rows.forEach(function(r) { rowByYear[r.year] = r; });
+ 
+     var linePts = rows.map(function(r) { return xOf(r.year).toFixed(2) + "," + yOf(r.pctPd).toFixed(2); });
+     var pdArea = "M " + xOf(minY).toFixed(2) + "," + yOf(0).toFixed(2) + " L " + linePts.join(" L ") + " L " + xOf(maxY).toFixed(2) + "," + yOf(0).toFixed(2) + " Z";
+     var copyArea = "M " + xOf(minY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + xOf(maxY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + linePts.slice().reverse().join(" L ") + " Z";
+     var linePath = "M " + linePts.join(" L ");
+ 
+     var r1978 = rowByYear[1978] || rows[rows.length - 1];
+     var r1989 = rowByYear[1989] || rows[rows.length - 1];
+     var r2026 = rows[rows.length - 1];
+     var x1978 = xOf(1978), y1978 = yOf(r1978.pctPd);
+     var x1976 = xOf(1976);
+     var x1989 = xOf(1989), y1989 = yOf(r1989.pctPd);
+ 
+     var grid = "";
+     [0, 20, 40, 60, 80, 100].forEach(function(v) {
+       var gy = yOf(v).toFixed(2);
+       if (v > 0 && v < 100) grid += '<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.24)" stroke-dasharray="4,4" stroke-width="1"/>';
+       grid += '<line x1="' + (pad.left - 5) + '" y1="' + gy + '" x2="' + pad.left + '" y2="' + gy + '" stroke="#1f2937" stroke-width="1"/>';
+       grid += '<text x="' + (pad.left - 10) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" font-size="12.5" fill="#1f2937">' + v + '</text>';
+     });
+     [1800, 1850, 1900, 1950, 2000].forEach(function(yr) {
+       var gx = xOf(yr).toFixed(2);
+       if (yr > minY) grid += '<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (H - pad.bottom) + '" stroke="rgba(255,255,255,0.24)" stroke-dasharray="4,4" stroke-width="1"/>';
+       grid += '<line x1="' + gx + '" y1="' + (H - pad.bottom) + '" x2="' + gx + '" y2="' + (H - pad.bottom + 5) + '" stroke="#1f2937" stroke-width="1"/>';
+       grid += '<text x="' + gx + '" y="' + (H - pad.bottom + 20) + '" text-anchor="middle" font-size="12.5" fill="#1f2937">' + yr + '</text>';
+     });
+ 
+     var svg = [
+       '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Copywrong: when information became censored by default">',
+       '  <defs>',
+       '    <marker id="cw-arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
+       '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>',
+       '    </marker>',
+       '    <marker id="cw-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
+       '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>',
+       '    </marker>',
+       '  </defs>',
+       '  <rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>',
+       '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Copywrong: when information became censored by default</text>',
+       '  <path d="' + copyArea + '" fill="#c95b4e"/>',
+       '  <path d="' + pdArea + '" fill="#2e8b57"/>',
+       '  ' + grid,
+       '  <path d="' + linePath + '" fill="none" stroke="#163a5f" stroke-width="2.6" stroke-linejoin="round"/>',
+       '  <line x1="' + x1976.toFixed(2) + '" y1="' + pad.top + '" x2="' + x1976.toFixed(2) + '" y2="' + (H - pad.bottom) + '" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="8,5"/>',
+       '  <rect x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#1f2937" stroke-width="1.3"/>',
+       // Copyright (Censorship) Expansion Act of 1976 passed - badge left of the dashed line
+       '  <g>',
+       '    <rect x="' + (x1976 - 236).toFixed(1) + '" y="' + (pad.top + 14) + '" width="216" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#d97706" stroke-width="1.3"/>',
+       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Copyright (Censorship) Expansion</text>',
+       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 46) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Act of 1976 Passed</text>',
+       '    <line x1="' + (x1976 - 20).toFixed(1) + '" y1="' + (pad.top + 34) + '" x2="' + (x1976 - 4).toFixed(1) + '" y2="' + (pad.top + 34) + '" stroke="#b45309" stroke-width="1.8" marker-end="url(#cw-arrow-amber)"/>',
+       '  </g>',
+       // 1976 Act effective (1978) - clean badge & arrow
+       '  <g>',
+       '    <rect x="' + (x1978 - 224).toFixed(1) + '" y="' + (y1978 + 86).toFixed(1) + '" width="184" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
+       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 103).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1976 Act effective (1978)</text>',
+       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 118).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(automatic copyright)</text>',
+       '    <line x1="' + (x1978 - 40).toFixed(1) + '" y1="' + (y1978 + 92).toFixed(1) + '" x2="' + (x1978 - 4).toFixed(1) + '" y2="' + (y1978 + 5).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
+       '  </g>',
+       // Berne / notice eliminated (1989) - clean badge well inside right edge
+       '  <g>',
+       '    <rect x="' + (x1989 - 267).toFixed(1) + '" y="' + (y1989 + 18).toFixed(1) + '" width="194" height="38" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
+       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 34).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Berne / notice eliminated</text>',
+       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 49).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(March 1, 1989)</text>',
+       '    <line x1="' + (x1989 - 73).toFixed(1) + '" y1="' + (y1989 + 28).toFixed(1) + '" x2="' + (x1989 - 5).toFixed(1) + '" y2="' + (y1989 + 3).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
+       '  </g>',
+       // Legend top right
+       '  <g>',
+       '    <rect x="' + (W - pad.right - 134) + '" y="' + (pad.top + 10) + '" width="124" height="48" rx="5" fill="rgba(255,255,255,0.94)" stroke="#94a3b8" stroke-width="1"/>',
+       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 19) + '" width="18" height="11" fill="#2e8b57" stroke="#1f2937" stroke-width="0.6"/>',
+       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 28.5) + '" font-size="12" fill="#0f172a">Public domain</text>',
+       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 37) + '" width="18" height="11" fill="#c95b4e" stroke="#1f2937" stroke-width="0.6"/>',
+       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 46.5) + '" font-size="12" fill="#0f172a">Copyrighted</text>',
+       '  </g>',
+       // Bottom-left data note box
+       '  <g>',
+       '    <rect x="' + (pad.left + 16) + '" y="' + (H - pad.bottom - 66) + '" width="398" height="54" rx="6" fill="rgba(255,255,255,0.93)" stroke="#94a3b8" stroke-width="1"/>',
+       '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 48) + '" font-size="11.2" font-style="italic" fill="#1e293b">Cumulative U.S. estimates computed from the table below (1800–' + r2026.year + ').</text>',
+       '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 33) + '" font-size="11.2" font-style="italic" fill="#1e293b">Pre-1978: formalities + short terms + renewals → &gt;98% public domain.</text>',
+       '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 18) + '" font-size="11.2" font-style="italic" fill="#1e293b">Post-1978: automatic copyright on fixation → ' + r2026.pctPd.toFixed(1) + '% public domain by ' + r2026.year + '.</text>',
+       '  </g>',
+       // Axis titles
+       '  <text x="' + (pad.left + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Year</text>',
+       '  <text transform="translate(22,' + (pad.top + ph / 2) + ') rotate(-90)" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">',
+       '    <tspan x="0" dy="-0.35em">% of published information</tspan>',
+       '    <tspan x="0" dy="1.2em">in the public domain</tspan>',
+       '  </text>',
+       // Hover cursor & interactive overlay
+       '  <line id="cw-hover-line" x1="0" y1="' + pad.top + '" x2="0" y2="' + (H - pad.bottom) + '" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,3" style="display:none"/>',
+       '  <circle id="cw-hover-dot" cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#163a5f" stroke-width="2.2" style="display:none"/>',
+       '  <rect id="cw-overlay" x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="transparent" style="cursor:crosshair"/>',
+       '</svg>'
+     ].join("\n");
+ 
+     mount.innerHTML = svg;
+     var overlay = document.getElementById("cw-overlay");
+     var hLine = document.getElementById("cw-hover-line");
+     var hDot = document.getElementById("cw-hover-dot");
+     var fmtTok = function(n) {
+       if (n >= 1e12) return (n / 1e12).toFixed(1) + "T";
+       if (n >= 1e9) return (n / 1e9).toFixed(1) + "B";
+       if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+       return n.toLocaleString();
+     };
+     overlay.addEventListener("mousemove", function(e) {
+       var rect = mount.querySelector("svg").getBoundingClientRect();
+       var sx = (e.clientX - rect.left) * (W / rect.width);
+       var yr = Math.round(minY + ((sx - pad.left) / pw) * (maxY - minY));
+       yr = Math.max(minY, Math.min(maxY, yr));
+       var r = rowByYear[yr];
+       if (!r) return;
+       var cx = xOf(r.year), cy = yOf(r.pctPd);
+       hLine.setAttribute("x1", cx); hLine.setAttribute("x2", cx); hLine.style.display = "";
+       hDot.setAttribute("cx", cx); hDot.setAttribute("cy", cy); hDot.style.display = "";
+       tip.innerHTML = "<b>" + r.year + "</b> — " + r.note + "<br/>"
+         + "Cumulative Public Domain: <b>" + r.pctPd.toFixed(2) + "%</b><br/>"
+         + "Cumulative Copyrighted: <b>" + r.pctCopy.toFixed(2) + "%</b><br/>"
+         + "New work copyrighted: " + r.newCopyPct.toFixed(1) + "%<br/>"
+         + "Composed: " + fmtTok(r.composed) + " tokens · Regs: " + r.regs.toLocaleString();
+       var cardRect = mount.parentElement.getBoundingClientRect();
+       var left = e.clientX - cardRect.left + 14;
+       if (left + 260 > cardRect.width) left = e.clientX - cardRect.left - 270;
+       tip.style.left = Math.max(8, left) + "px";
+       tip.style.top = Math.max(8, e.clientY - cardRect.top - 10) + "px";
+       tip.style.opacity = "1";
+     });
+     overlay.addEventListener("mouseleave", function() {
+       hLine.style.display = "none";
+       hDot.style.display = "none";
+       tip.style.opacity = "0";
+     });
+   }
+   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderCopywrongChart);
+   else renderCopywrongChart();
+ })();
+ </script>
+
+endSnippet
+
+# Sources
+
+- U.S. Census Bureau, Decennial Census (1800–2020) and Vintage 2024 & 2026 National Population Estimates.
+ https://www.census.gov/programs-surveys/popest.html U.S. Census Bureau
+- U.S. Copyright Office, FY 2025 Annual Report, "Copyright Registrations, 1790–2025" (p. 16), citing Martin A. Roberts (Library of Congress, 1939) for 1790–1869 District Court totals.
+ https://www.copyright.gov/reports/annual/2025/ar2025.pdf U.S. Copyright Office
+- Barbara A. Ringer, "Renewal of Copyright," Copyright Law Revision Study No. 31 (1960); William M. Landes & Richard A. Posner, "Indefinitely Renewable Copyright," 70 U. Chi. L. Rev. 471 (2003).
+ https://www.copyright.gov/history/studies/study31.pdf Barbara A. Ringer
+
+# The Data Table (1800–2026)
+
+datatable
+ delimiter ,
+ compute tokens_composed {population} * {tokens_per_person}
+  compute tokens_registered {copyright_registrations} * {tokens_per_reg}
+   compute share_new_copyrighted_pct Math.round(({new_copyrighted_tokens} / {tokens_composed}) * 10000) / 100
+    compute cum_total_tokens {cum_public_domain_tokens} + {cum_copyrighted_tokens}
+     compute pct_public_domain Math.round(({cum_public_domain_tokens} / {cum_total_tokens}) * 10000) / 100
+      compute pct_copyrighted Math.round((100 - {pct_public_domain}) * 100) / 100
+       printTable
+ data
+  year,population,tokens_per_person,copyright_registrations,tokens_per_reg,new_copyrighted_tokens,tokens_expiring_to_pd,cum_public_domain_tokens,cum_copyrighted_tokens,copyright_term,renewal_rate,regime_note
+  1800,5308483,200,527,50000,26350000,0,1035346600,26350000,14+14y,0.05,1790 Act (reg + notice); dist. courts est.
+  1801,5475787,205,545,50000,27250000,0,2130632935,53600000,14+14y,0.05,1790 Act (reg + notice)
+  1802,5648363,211,563,50000,28150000,0,3294287528,81750000,14+14y,0.05,1790 Act (reg + notice)
+  1803,5826379,217,583,50000,29150000,0,4529461771,110900000,14+14y,0.05,1790 Act (reg + notice)
+  1804,6010005,223,602,50000,30100000,0,5839592886,141000000,14+14y,0.05,1790 Act (reg + notice)
+  1805,6199418,229,623,50000,31150000,0,7228109608,172150000,14+14y,0.05,1790 Act (reg + notice)
+  1806,6394801,235,644,50000,32200000,0,8698687843,204350000,14+14y,0.05,1790 Act (reg + notice)
+  1807,6596341,242,666,50000,33300000,0,10261702365,237650000,14+14y,0.05,1790 Act (reg + notice)
+  1808,6804234,248,689,50000,34450000,0,11914702397,272100000,14+14y,0.05,1790 Act (reg + notice)
+  1809,7018678,255,712,50000,35600000,0,13668865287,307700000,14+14y,0.05,1790 Act (reg + notice)
+  1810,7239881,262,736,50000,36800000,0,15528914109,344500000,14+14y,0.05,1790 Act (reg + notice)
+  1811,7450047,269,761,50000,38050000,0,17494926752,382550000,14+14y,0.05,1790 Act (reg + notice)
+  1812,7666314,277,787,50000,39350000,0,19579145730,421900000,14+14y,0.05,1790 Act (reg + notice)
+  1813,7888859,284,814,50000,40700000,0,21778881686,462600000,14+14y,0.05,1790 Act (reg + notice)
+  1814,8117864,292,842,50000,42100000,25032500,24132230474,479667500,14+14y,0.05,1790 Act (reg + notice)
+  1815,8353517,300,870,50000,43500000,25887500,26620673074,497280000,14+14y,0.05,1790 Act (reg + notice)
+  1816,8596011,308,900,50000,45000000,26742500,29249986962,515537500,14+14y,0.05,1790 Act (reg + notice)
+  1817,8845544,317,931,50000,46550000,27692500,32035166910,534395000,14+14y,0.05,1790 Act (reg + notice)
+  1818,9102321,325,962,50000,48100000,28595000,34973916235,553900000,14+14y,0.05,1790 Act (reg + notice)
+  1819,9366552,334,995,50000,49750000,29592500,38082187103,574057500,14+14y,0.05,1790 Act (reg + notice)
+  1820,9638453,343,1029,50000,51450000,30590000,41367316482,594917500,14+14y,0.05,1790 Act (reg + notice)
+  1821,9920899,353,1064,50000,53200000,31635000,44847828829,616482500,14+14y,0.05,1790 Act (reg + notice)
+  1822,10211622,362,1100,50000,55000000,32727500,48522163493,638755000,14+14y,0.05,1790 Act (reg + notice)
+  1823,10510864,372,1137,50000,56850000,33820000,52409174901,661785000,14+14y,0.05,1790 Act (reg + notice)
+  1824,10818875,383,1176,50000,58800000,34960000,56528964026,685625000,14+14y,0.05,1790 Act (reg + notice)
+  1825,11135912,393,1216,50000,60800000,36147500,60880724942,710277500,14+14y,0.05,1790 Act (reg + notice)
+  1826,11462239,404,1257,50000,62850000,37382500,65486001998,735745000,14+14y,0.05,1790 Act (reg + notice)
+  1827,11798129,415,1300,50000,65000000,38665000,70355890533,762080000,14+14y,0.05,1790 Act (reg + notice)
+  1828,12143863,426,1345,50000,67250000,41312500,75503238671,788017500,14+14y,0.05,1790 Act (reg + notice)
+  1829,12499727,438,1390,50000,69500000,42687500,80951306597,814830000,14+14y,0.05,1790 Act (reg + notice)
+  1830,12866020,450,1438,50000,71900000,44157500,86713273097,842572500,14+14y,0.05,1790 Act (reg + notice)
+  1831,13234933,462,1486,50000,74300000,45680000,92799192143,871192500,28+14y,0.10,1831 Act (term 28+14y)
+  1832,13614425,475,1537,50000,76850000,47200000,99236394018,900842500,28+14y,0.10,1831 Act (dist. courts est.)
+  1833,14004798,487,1589,50000,79450000,48820000,106026100644,931472500,28+14y,0.10,1831 Act (dist. courts est.)
+  1834,14406364,501,1643,50000,82150000,50487500,113212026508,963135000,28+14y,0.10,1831 Act (dist. courts est.)
+  1835,14819444,514,1699,50000,84950000,52205000,120796475724,995880000,28+14y,0.10,1831 Act (dist. courts est.)
+  1836,15244369,528,1757,50000,87850000,53972500,128811625056,1029757500,28+14y,0.10,1831 Act (dist. courts est.)
+  1837,15681478,542,1817,50000,90850000,55787500,137275923632,1064820000,28+14y,0.10,1831 Act (dist. courts est.)
+  1838,16131120,557,1879,50000,93950000,57700000,146224707472,1101070000,28+14y,0.10,1831 Act (dist. courts est.)
+  1839,16593655,572,1943,50000,97150000,59662500,155678790632,1138557500,28+14y,0.10,1831 Act (dist. courts est.)
+  1840,17069453,587,2009,50000,100450000,61675000,165659784543,1177332500,28+14y,0.10,1831 Act (dist. courts est.)
+  1841,17600752,603,2077,50000,103850000,63785000,176232972999,1217397500,28+14y,0.10,1831 Act (dist. courts est.)
+  1842,18148589,619,2148,50000,107400000,65992500,187425542090,1258805000,28+14y,0.10,1831 Act (dist. courts est.)
+  1843,18713477,636,2221,50000,111050000,68200000,199284463462,1301655000,28+14y,0.10,1831 Act (dist. courts est.)
+  1844,19295948,653,2296,50000,114800000,70555000,211840472506,1345900000,28+14y,0.10,1831 Act (dist. courts est.)
+  1845,19896548,671,2374,50000,118700000,2327500,225074683714,1462272500,28+14y,0.10,1831 Act (dist. courts est.)
+  1846,20515843,689,2455,50000,122750000,2405000,239089754541,1582617500,28+14y,0.10,1831 Act (dist. courts est.)
+  1847,21154414,707,2539,50000,126950000,2487500,253921462739,1707080000,28+14y,0.10,1831 Act (dist. courts est.)
+  1848,21812861,727,2625,50000,131250000,2572500,269650735186,1835757500,28+14y,0.10,1831 Act (dist. courts est.)
+  1849,22491802,746,2714,50000,135700000,2660000,286296579478,1968797500,28+14y,0.10,1831 Act (dist. courts est.)
+  1850,23191876,766,2807,50000,140350000,2750000,303923956494,2106397500,28+14y,0.10,1831 Act (dist. courts est.)
+  1851,23908654,787,2902,50000,145100000,2842500,322597809692,2248655000,28+14y,0.10,1831 Act (dist. courts est.)
+  1852,24647586,808,3001,50000,150050000,2940000,342365949180,2395765000,28+14y,0.10,1831 Act (dist. courts est.)
+  1853,25409355,830,3103,50000,155150000,3040000,363303603830,2547875000,28+14y,0.10,1831 Act (dist. courts est.)
+  1854,26194668,852,3209,50000,160450000,3142500,385464153466,2705182500,28+14y,0.10,1831 Act (dist. courts est.)
+  1855,27004252,875,3318,50000,165900000,3250000,408930223966,2867832500,28+14y,0.10,1831 Act (dist. courts est.)
+  1856,27838857,899,3431,50000,171550000,3362500,433789168909,3036020000,28+14y,0.10,1831 Act (dist. courts est.)
+  1857,28699257,923,3547,50000,177350000,3475000,460104708120,3209895000,28+14y,0.10,1831 Act (dist. courts est.)
+  1858,29586249,948,3668,50000,183400000,3595000,487972667172,3389700000,28+14y,0.10,1831 Act (dist. courts est.)
+  1859,30500654,974,3793,50000,189650000,66870000,517557524168,3512480000,28+14y,0.10,1831 Act (dist. courts est.)
+  1860,31443321,1000,3922,50000,196100000,69165000,548873910168,3639415000,28+14y,0.10,1831 Act (dist. courts est.)
+  1861,32091309,1023,4055,50000,202750000,71505000,581572074275,3770660000,28+14y,0.10,1831 Act (dist. courts est.)
+  1862,32752651,1047,4193,50000,209650000,73935000,615728384872,3906375000,28+14y,0.10,1831 Act (dist. courts est.)
+  1863,33427623,1071,4336,50000,216800000,76455000,651389024105,4046720000,28+14y,0.10,1831 Act (dist. courts est.)
+  1864,34116504,1096,4484,50000,224200000,79065000,688635577489,4191855000,28+14y,0.10,1831 Act (dist. courts est.)
+  1865,34819581,1121,4636,50000,231800000,81765000,727518292790,4341890000,28+14y,0.10,1831 Act (dist. courts est.)
+  1866,35537148,1147,4794,50000,239700000,84555000,768124256546,4497035000,28+14y,0.10,1831 Act (dist. courts est.)
+  1867,36269502,1174,4957,50000,247850000,87435000,810544236894,4657450000,28+14y,0.10,1831 Act (dist. courts est.)
+  1868,37016949,1201,5126,50000,256300000,90405000,854835697643,4823345000,28+14y,0.10,1831 Act (dist. courts est.)
+  1869,37779800,1229,5300,50000,265000000,93465000,901095536843,4994880000,28+14y,0.10,1831 Act (dist. courts est.)
+  1870,38558371,1257,5600,50000,280000000,96660000,949380069190,5178220000,28+14y,0.10,1870 Act (LOC central registration)
+  1871,39588390,1287,12688,50000,634400000,99945000,999795872120,5712675000,28+14y,0.10,1870 Act (LOC reg)
+  1872,40645925,1316,14164,50000,708200000,103320000,1052681029420,6317555000,28+14y,0.10,1870 Act (LOC reg)
+  1873,41731710,1347,15352,50000,767600000,114260000,1108240302790,6970895000,28+14y,0.10,1870 Act (LOC reg)
+  1874,42846500,1378,16283,50000,814150000,118160000,1166586789790,7666885000,28+14y,0.10,1870 Act (LOC reg)
+  1875,43991069,1410,16194,50000,809700000,122200000,1227926697080,8354385000,28+14y,0.10,1870 Act (LOC reg)
+  1876,45166213,1443,15392,50000,769600000,126340000,1292458282439,8997645000,28+14y,0.10,1870 Act (LOC reg)
+  1877,46372750,1476,16082,50000,804100000,130625000,1360230986439,9671120000,28+14y,0.10,1870 Act (LOC reg)
+  1878,47611517,1510,16290,50000,814500000,135100000,1431444977109,10350520000,28+14y,0.10,1870 Act (LOC reg)
+  1879,48883375,1545,18528,50000,926400000,139675000,1506183066484,11137245000,28+14y,0.10,1870 Act (LOC reg)
+  1880,50189209,1581,20993,50000,1049650000,144440000,1584626995913,12042455000,28+14y,0.10,1870 Act (LOC reg)
+  1881,51341603,1618,21256,50000,1062800000,149350000,1666784259567,12955905000,28+14y,0.10,1870 Act (LOC reg)
+  1882,52520456,1655,23141,50000,1157050000,154450000,1752703014247,13958505000,28+14y,0.10,1870 Act (LOC reg)
+  1883,53726377,1694,25892,50000,1294600000,159695000,1842580591885,15093410000,28+14y,0.10,1870 Act (LOC reg)
+  1884,54959988,1733,27727,50000,1386350000,165135000,1936605036089,16314625000,28+14y,0.10,1870 Act (LOC reg)
+  1885,56221923,1773,28748,50000,1437400000,170720000,2035019825568,17581305000,28+14y,0.10,1870 Act (LOC reg)
+  1886,57512834,1814,31638,50000,1581900000,176540000,2137942746444,18986665000,28+14y,0.10,1870 Act (LOC reg)
+  1887,58833385,1856,35467,50000,1773350000,182555000,2245546714004,20577460000,28+14y,0.10,1870 Act (LOC reg)
+  1888,60184257,1899,38907,50000,1945350000,188765000,2358080033047,22334045000,28+14y,0.10,1870 Act (LOC reg)
+  1889,61566147,1943,41297,50000,2064850000,195170000,2475833376668,24203725000,28+14y,0.10,1870 Act (LOC reg)
+  1890,62979766,1988,43098,50000,2154900000,201810000,2599084061476,26156815000,28+14y,0.10,1870 Act (LOC reg)
+  1891,64192364,2034,49197,50000,2459850000,208690000,2727400169852,28407975000,28+14y,0.10,1870 Act (LOC reg)
+  1892,65428309,2081,54741,50000,2737050000,215815000,2861035245881,30929210000,28+14y,0.10,1870 Act (LOC reg)
+  1893,66688051,2130,58957,50000,2947850000,223130000,3000356074511,33653930000,28+14y,0.10,1870 Act (LOC reg)
+  1894,67972047,2179,62764,50000,3138200000,230735000,3145559699924,36561395000,28+14y,0.10,1870 Act (LOC reg)
+  1895,69280766,2229,67578,50000,3378900000,238580000,3296846207338,39701715000,28+14y,0.10,1870 Act (LOC reg)
+  1896,70614682,2281,72482,50000,3624100000,246715000,3454540911980,43079100000,28+14y,0.10,1870 Act (LOC reg)
+  1897,71974281,2334,75035,50000,3751750000,255090000,3619032223834,46575760000,28+14y,0.10,1870 Act (LOC reg)
+  1898,73360057,2388,75634,50000,3781700000,269155000,3790703494950,50088305000,28+14y,0.10,1870 Act (LOC reg)
+  1899,74772515,2443,81416,50000,4070800000,588695000,3969890644095,53570410000,28+14y,0.10,1870 Act (LOC reg)
+  1900,76212168,2500,95573,50000,4778650000,655720000,4156298134095,57693340000,28+14y,0.10,1870 Act (LOC reg)
+  1901,77679853,2574,93299,50000,4664950000,709805000,4352290930717,61648485000,28+14y,0.10,1870 Act (LOC reg)
+  1902,79175803,2650,93891,50000,4694550000,752345000,4558164603667,65590690000,28+14y,0.10,1870 Act (LOC reg)
+  1903,80700562,2729,99122,50000,4956100000,749005000,4774189342365,69797785000,28+14y,0.10,1870 Act (LOC reg)
+  1904,82254684,2810,104431,50000,5221550000,713605000,5000817059405,74305730000,28+14y,0.10,1870 Act (LOC reg)
+  1905,83838736,2893,114747,50000,5737350000,745370000,5238370542653,79297710000,28+14y,0.10,1870 Act (LOC reg)
+  1906,85453293,2978,118799,50000,5939950000,755470000,5487665969207,84482190000,28+14y,0.10,1870 Act (LOC reg)
+  1907,87098943,3067,124814,50000,6240700000,856940000,5749414667388,89865950000,28+14y,0.10,1870 Act (LOC reg)
+  1908,88776284,3157,120657,50000,6032850000,968655000,6024617200976,94930145000,28+14y,0.10,1870 Act (LOC reg)
+  1909,90485928,3251,121141,50000,12114100000,981305000,6307654157904,106062940000,28+28y,0.15,1909 Act (publication + notice)
+  1910,92228496,3347,109309,50000,10930900000,1066975000,6606479009016,115926865000,28+28y,0.15,1909 Act (pub + notice)
+  1911,93522913,3446,115955,50000,11595500000,1191640000,6918355107214,126330725000,28+28y,0.15,1909 Act (pub + notice)
+  1912,94835496,3548,121824,50000,12182400000,1275715000,7243924762022,137237410000,28+28y,0.15,1909 Act (pub + notice)
+  1913,96166502,3653,120413,50000,12041300000,1357100000,7584536793828,147921610000,28+28y,0.15,1909 Act (pub + notice)
+  1914,97516188,3762,124213,50000,12421300000,1494530000,7940465923084,158848380000,28+28y,0.15,1909 Act (pub + notice)
+  1915,98884816,3873,116276,50000,11627600000,1672775000,8313491990452,168803205000,28+28y,0.15,1909 Act (pub + notice)
+  1916,100272654,3988,117202,50000,11720200000,1832230000,8703491364604,178691175000,28+28y,0.15,1909 Act (pub + notice)
+  1917,101679969,4106,112561,50000,11256100000,1939335000,9111672552318,188007940000,28+28y,0.15,1909 Act (pub + notice)
+  1918,103107036,4227,107436,50000,10743600000,2016370000,9538778763490,196735170000,28+28y,0.15,1909 Act (pub + notice)
+  1919,104554132,4353,113771,50000,11377100000,2294275000,9984820075086,205817995000,28+28y,0.15,1909 Act (pub + notice)
+  1920,106021537,4481,127342,50000,12734200000,2544795000,10449713177383,216007400000,28+28y,0.15,1909 Act (pub + notice)
+  1921,107625872,4614,136765,50000,13676500000,2745705000,10935368155791,226938195000,28+28y,0.15,1909 Act (pub + notice)
+  1922,109254484,4751,140734,50000,14073400000,2929345000,11443292154275,238082250000,28+28y,0.15,1909 Act (pub + notice)
+  1923,110907740,4891,151087,50000,15108700000,3147290000,11973780500615,250043660000,28+67y,0.15,1909 Act (renewed extended to 95y)
+  1924,112586013,5036,164710,50000,16471000000,3377395000,12527670057083,263137265000,28+67y,0.15,1909 Act (pub + notice)
+  1925,114289683,5185,167863,50000,16786300000,3506035000,13106981798438,276417530000,28+67y,0.15,1909 Act (pub + notice)
+  1926,116019132,5339,180179,50000,18017900000,3542165000,13711932209186,290893265000,28+67y,0.15,1909 Act (pub + notice)
+  1927,117774752,5497,186856,50000,18685600000,3807460000,14344461880930,305771405000,28+67y,0.15,1909 Act (pub + notice)
+  1928,119556938,5660,196715,50000,19671500000,4458975000,15005941625010,320983930000,28+67y,0.15,1909 Act (pub + notice)
+  1929,121366093,5827,164666,50000,16466600000,4375790000,15701051038921,333074740000,28+67y,0.15,1909 Act (pub + notice)
+  1930,123202624,6000,175125,50000,17512500000,4419630000,16427173912921,346167610000,28+67y,0.15,1909 Act (pub + notice)
+  1931,124070767,6155,167107,50000,16710700000,4666975000,17178785758806,358211335000,28+67y,0.15,1909 Act (pub + notice)
+  1932,124945027,6314,153710,50000,15371000000,4914885000,17957232544284,368667450000,28+67y,0.15,1909 Act (pub + notice)
+  1933,125825447,6478,139361,50000,13936100000,5409600000,18763803289950,377193950000,28+67y,0.15,1909 Act (pub + notice)
+  1934,126712072,6645,141217,50000,14121700000,5619660000,19597302968390,385695990000,28+67y,0.15,1909 Act (pub + notice)
+  1935,127604944,6817,144439,50000,14443900000,5911415000,20458653386638,394228475000,28+67y,0.15,1909 Act (pub + notice)
+  1936,128504107,6994,159268,50000,15926800000,5743385000,21347227695996,404411890000,28+67y,0.15,1909 Act (pub + notice)
+  1937,129409607,7175,156930,50000,15693000000,10634875000,22270683501221,409470015000,28+67y,0.15,1909 Act (pub + notice)
+  1938,130321487,7360,168663,50000,16866300000,9653675000,23222637020541,416682640000,28+67y,0.15,1909 Act (pub + notice)
+  1939,131239793,7551,175450,50000,17545000000,10231350000,24206315047484,423996290000,28+67y,0.15,1909 Act (pub + notice)
+  1940,132164569,7746,179467,50000,17946700000,10733210000,25222848308958,431209780000,28+67y,0.15,1909 Act (pub + notice)
+  1941,133966076,7946,180647,50000,18064700000,10642185000,26279920233854,438632295000,28+67y,0.15,1909 Act (pub + notice)
+  1942,135792139,8152,182232,50000,18223200000,11035970000,27379710520982,445819525000,28+67y,0.15,1909 Act (pub + notice)
+  1943,137643093,8363,160789,50000,16078900000,10349955000,28525090762741,451548470000,28+67y,0.15,1909 Act (pub + notice)
+  1944,139519277,8579,169269,50000,16926900000,10431625000,29715531365124,458043745000,28+67y,0.15,1909 Act (pub + notice)
+  1945,141421034,8801,178848,50000,17884800000,10063295000,30952356380358,465865250000,28+67y,0.15,1909 Act (pub + notice)
+  1946,143348714,9029,202144,50000,20214400000,9654215000,32236091734064,476425435000,28+67y,0.15,1909 Act (pub + notice)
+  1947,145302670,9262,230215,50000,23021500000,10244270000,33569107833604,489202665000,28+67y,0.15,1909 Act (pub + notice)
+  1948,147283260,9502,238121,50000,23812100000,11418065000,34956199335124,501596700000,28+67y,0.15,1909 Act (pub + notice)
+  1949,149290846,9748,201190,50000,20119000000,12249095000,36403616596932,509466605000,28+67y,0.15,1909 Act (pub + notice)
+  1950,151325798,10000,210564,50000,21056400000,12565675000,37908383851932,517957330000,28+67y,0.15,1909 Act (pub + notice)
+  1951,153916549,10353,200354,50000,20035400000,12842395000,39494688878729,525150335000,28+67y,0.15,1909 Act (pub + notice)
+  1952,156551655,10718,203705,50000,20370500000,14000350000,41166239367019,531520485000,28+67y,0.15,1909 Act (pub + notice)
+  1953,159231874,11096,218506,50000,21850600000,14268355000,42925493995923,539102730000,28+67y,0.15,1909 Act (pub + notice)
+  1954,161957980,11487,222665,50000,22266500000,15315215000,44778954027183,546054015000,28+67y,0.15,1909 Act (pub + notice)
+  1955,164730758,11892,224732,50000,22473200000,15882760000,46731341761319,552644455000,28+67y,0.15,1909 Act (pub + notice)
+  1956,167551006,12311,224908,50000,22490800000,16720775000,48788292171185,558414480000,28+67y,0.15,1909 Act (pub + notice)
+  1957,170419539,12746,225807,50000,22580700000,13996610000,50951875525279,566998570000,28+67y,0.15,1909 Act (pub + notice)
+  1958,173337181,13195,238935,50000,23893500000,14885625000,53230051753574,576006445000,28+67y,0.15,1909 Act (pub + notice)
+  1959,176304775,13660,241735,50000,24173500000,14204095000,55628405575074,585975850000,28+67y,0.15,1909 Act (pub + notice)
+  1960,179323175,14142,243926,50000,24392600000,13065350000,58153066665924,597303100000,28+67y,0.15,1909 Act (pub + notice)
+  1961,181579868,14641,247014,50000,24701400000,11845685000,60798721798312,610158815000,28+67y,0.15,1909 Act (pub + notice)
+  1962,183864961,15157,254776,50000,25477600000,12003445000,63572088857189,623632970000,28+67y,0.15,1909 Act (pub + notice)
+  1963,186178811,15692,264845,50000,26484500000,12277315000,66479399574401,637840155000,28+67y,0.15,1909 Act (pub + notice)
+  1964,188521779,16245,278987,50000,27898700000,13537780000,69527574954256,652201075000,95y,1.00,1909 Act (auto-renewed by 1992 Act)
+  1965,190894232,16818,293617,50000,29361700000,15156165000,72723828613032,666406610000,95y,1.00,1909 Act (auto-renewed 1992)
+  1966,193296541,17411,286866,50000,28686600000,15975990000,76076604078383,679117220000,95y,1.00,1909 Act (auto-renewed 1992)
+  1967,195729082,18025,294406,50000,29440600000,16652575000,79591832756433,691905245000,95y,1.00,1909 Act (auto-renewed 1992)
+  1968,198192236,18661,303451,50000,30345100000,17082055000,83277035027429,705168290000,95y,1.00,1909 Act (auto-renewed 1992)
+  1969,200686387,19319,301258,50000,30125800000,17161190000,87141130727882,718132900000,95y,1.00,1909 Act (auto-renewed 1992)
+  1970,203211926,20000,316466,50000,31646600000,17352915000,91191075562882,732426585000,95y,1.00,1909 Act (auto-renewed 1992)
+  1971,205432842,20913,329696,50000,32969600000,15411205000,95469734192628,749984980000,95y,1.00,1909 Act (auto-renewed 1992)
+  1972,207678031,21867,344574,50000,34457400000,16145895000,99992718191505,768296485000,95y,1.00,1909 Act (auto-renewed 1992)
+  1973,209947758,22865,353648,50000,35364800000,16890495000,104774699373175,786770790000,95y,1.00,1909 Act (auto-renewed 1992)
+  1974,212242291,23909,372832,50000,37283200000,18793780000,109830710888694,805260210000,95y,1.00,1909 Act (auto-renewed 1992)
+  1975,214561901,25000,401274,50000,40127400000,21274840000,115175905853694,824112770000,95y,1.00,1909 Act (auto-renewed 1992)
+  1976,216906862,27464,519731,50000,51973100000,22150415000,121103213226662,853935455000,95y,1.00,1976 Act passed (incl. FY76 TQ)
+  1977,219277451,30171,452702,50000,45270200000,19152625000,127692915625783,880053030000,95y,1.00,1909 Act (auto-renewed 1992)
+  1978,221673949,33145,331942,50000,6245275583664,20008950000,128815032031724,7105319663664,life+70y,1.00,1976 Act effective (auto on fixation)
+  1979,224096638,36411,429004,50000,6935645283285,17030090000,130055999524657,14023934856949,life+70y,1.00,1976 Act (auto + notice)
+  1980,226545805,40000,464743,50000,7702557370000,17314925000,131432589279657,21709177301949,life+70y,1.00,1976 Act (auto + notice)
+  1981,228670281,43379,471178,50000,8431564901574,18573010000,132939085507582,30122169193523,life+70y,1.00,1976 Act (auto + notice)
+  1982,230814679,47043,468149,50000,9229482702567,18926525000,134586744274212,39332725371090,life+70y,1.00,1976 Act (auto + notice)
+  1983,232979187,51017,488256,50000,10103014305702,19102220000,136388731371689,49416637456792,life+70y,1.00,1976 Act (auto + notice)
+  1984,235163993,55326,502628,50000,11059080615210,19117180000,138359451013197,60456600892002,life+70y,1.00,1976 Act (auto + notice)
+  1985,237369287,60000,540081,50000,12105833637000,19193595000,140514968191197,72543240934002,life+70y,1.00,1976 Act (auto + notice)
+  1986,239595262,65068,561208,50000,13251486831644,20309475000,142873775342369,85774418290646,life+70y,1.00,1976 Act (auto + notice)
+  1987,241842111,70565,582239,50000,14505750278308,20547475000,145454161101776,100259621093954,life+70y,1.00,1976 Act (auto + notice)
+  1988,244110031,76525,565801,50000,15878442103934,20733710000,148276972830117,116117329487888,life+70y,1.00,1976 Act (auto + notice)
+  1989,246399218,82990,619543,50000,20039697679784,20996190000,148706942442153,136136030977672,life+70y,1.00,Berne Act effective (notice eliminated)
+  1990,248709873,90000,643602,50000,21936210798600,21655960000,149176276173553,158050585816272,life+70y,1.00,Berne (auto; no notice)
+  1991,251802196,101599,663684,50000,25071194285176,22511825000,149710445024781,183099268276448,life+70y,1.00,Berne (auto; no notice)
+  1992,254932967,114694,606253,50000,28654496082756,0,150295230659123,211753764359204,life+70y,1.00,Berne (auto; no notice)
+  1993,258102665,129475,604894,50000,32749485699858,0,150963587510140,244503250059062,life+70y,1.00,Berne (auto; no notice)
+  1994,261311772,146162,530332,50000,37429974194683,0,151727464534521,281933224253745,life+70y,1.00,Berne (auto; no notice)
+  1995,264560780,165000,609195,50000,42779478126000,0,152600515108521,324712702379745,life+70y,1.00,Berne (auto; no notice)
+  1996,267850185,185957,550422,50000,48812444515004,0,153596687445562,373525146894749,life+70y,1.00,Berne (auto; no notice)
+  1997,271180488,209575,569226,50000,55695997757148,0,154733340461014,429221144651897,life+70y,1.00,Berne (auto; no notice)
+  1998,274552198,236193,558645,50000,63550361156170,0,156030286607058,492771505808067,life+70y,1.00,Sonny Bono CTEA (+20y extension)
+  1999,277965830,266191,594501,50000,72512162208459,0,157510126652129,565283668016526,life+70y,1.00,Berne (auto; no notice)
+  2000,281421906,300000,515612,50000,82738040364000,0,159198658088129,648021708380526,life+70y,1.00,Berne (auto; no notice)
+  2001,284041750,326527,601659,50000,90892354492205,0,161053604098174,738914062872731,life+70y,1.00,Berne (auto; no notice)
+  2002,286685982,355399,521041,50000,99850153090482,0,163091362324510,838764215963213,life+70y,1.00,Berne (auto; no notice)
+  2003,289354831,386825,534122,50000,109691088851544,0,165329955974541,948455304814757,life+70y,1.00,Berne (auto; no notice)
+  2004,292048524,421029,661469,50000,120501680050972,0,167789173934765,1068956984865729,life+70y,1.00,Berne (auto; no notice)
+  2005,294767294,458258,531720,50000,132377881201575,0,170490763347042,1201334866067304,life+70y,1.00,Berne (auto; no notice)
+  2006,297511374,498778,520906,50000,145424285538953,0,173458605909061,1346759151606257,life+70y,1.00,Berne (auto; no notice)
+  2007,300281000,542881,526378,50000,159756512569780,0,176718942900281,1506515664176037,life+70y,1.00,Berne (auto; no notice)
+  2008,303076408,590885,232907,50000,175501637274258,0,180300608967103,1682017301450295,life+70y,1.00,Berne (auto; no notice)
+  2009,305897840,643132,382086,50000,192798035842182,0,184235262759801,1874815337292477,life+70y,1.00,Berne (auto; no notice)
+  2010,308745538,700000,636527,50000,211799439068000,0,188557700291801,2086614776360477,life+70y,1.00,Berne (auto; no notice)
+  2011,310944106,735628,670044,50000,224164406992397,0,193132484107972,2310779183352874,life+70y,1.00,Berne (auto; no notice)
+  2012,313158330,773069,509112,50000,237251137074475,0,197974344048267,2548030320427349,life+70y,1.00,Berne (auto; no notice)
+  2013,315388321,812415,496599,50000,251101678749111,0,203098868104371,2799131999176460,life+70y,1.00,Berne (auto; no notice)
+  2014,317634192,853764,476298,50000,265760945532714,0,208522560870345,3064892944709174,life+70y,1.00,Berne (auto; no notice)
+  2015,319896056,897218,443823,50000,281276169580764,0,214262890861789,3346169114289938,life+70y,1.00,Berne (auto; no notice)
+  2016,322174026,942883,414269,50000,297696963913819,0,220338339104928,3643866078203757,life+70y,1.00,Berne (auto; no notice)
+  2017,324468218,990873,452122,50000,315076660642828,0,226768475036414,3958942738846585,life+70y,1.00,Berne (auto; no notice)
+  2018,326778747,1041305,560013,50000,333470816281938,0,233574001899311,4292413555128523,life+70y,1.00,Berne (auto; no notice)
+  2019,329105729,1094304,547837,50000,352938881354264,2266305000,240779102517663,4645350170177787,life+70y,1.00,1923 renewed works enter PD
+  2020,331449281,1150000,367307,50000,373543339687000,2470650000,248404906630663,5018891039214787,life+70y,1.00,Berne (auto; no notice)
+  2021,333223342,1173741,403593,50000,383295540689174,2517945000,256229782548911,5402184061958961,life+70y,1.00,Berne (auto; no notice)
+  2022,335006898,1197971,484589,50000,393301977631879,2702685000,264259056205990,5795483336905840,life+70y,1.00,Berne (auto; no notice)
+  2023,336800000,1222702,441526,50000,403569912928000,2802840000,272497979717990,6199050446993840,life+70y,1.00,Berne (auto; no notice)
+  2024,340100000,1247943,424155,50000,415936906014000,2950725000,280989438728990,6614984402282840,life+70y,1.00,Berne (auto; no notice)
+  2025,341800000,1273706,415780,50000,426645656584000,2469990000,289698962934990,7041627588876840,life+70y,1.00,Berne (auto; no notice)
+  2026,342300000,1300000,416000,50000,436090200000000,2626875000,298601389809990,7477715162001840,life+70y,1.00,Berne (2026 reg est.)
+
+
+# Methodology
+
+The chart above is rendered directly from the table above.
+
+- *Scope ("composed information")*: Original, human-authored, copyrightable expression fixed in a tangible medium and published or shared in the United States—books, newspapers, periodicals, pamphlets, sheet music, scripts, software source code, websites, forums, newsletters, social posts, and shared transcripts. Non-copyrightable material (raw facts, short phrases, federal government works under 17 U.S.C. § 105, and purely AI-generated output without human authorship) is excluded. Before 1978, purely unpublished private manuscripts had perpetual state common-law protection until publication; this model tracks published and shared expression, where omission of statutory formalities placed works directly into the public domain.
+- *Token conversion*: Measured in standard BPE tokens at ~1.33 tokens per word (~750 words per 1,000 tokens; a 75,000-word book ≈ 100,000 tokens). Estimated per-capita composition rises from 200 tokens/person/year in 1800 (hand-press era, ~50% total literacy) to 2,500 in 1900 (Linotype, typewriters, mass newspapers), 10,000 in 1950, 25,000 in 1975, 90,000 in 1990 (PCs, email), 300,000 in 2000 (consumer web), and 1,300,000 in 2026 (mobile, social, code, docs—human-authored share only).
+- *Population*: Exact U.S. Census Bureau decennial counts (1800–2020) and Vintage 2024/2026 national estimates (2023–2026; 342.3M in 2026), with smooth exponential interpolation for intercensal years.
+- *Copyright registrations*: Exact annual totals for 1870–2025 from the U.S. Copyright Office FY 2025 Annual Report (p. 16; 1976 combines FY 1976 and the Jul–Sep 1976 fiscal transition quarter). For 1800–1869, the U.S. Copyright Office's 150,000 estimated District Court registrations for 1790–1869 (Martin A. Roberts, Library of Congress, 1939) are distributed smoothly up to 1870's 5,600. 2026 is estimated at 416,000 (flat with FY 2025's 415,780). Each registered work is estimated at an average of 50,000 tokens (~37,500 words across books, periodicals, music, drama, and software).
+- *Statutory regimes, renewals & expirations*: Under the 1790, 1831, and 1870 Acts (1800–1908), federal copyright required registration + notice, with 14+14y (1800–1830, ~5% renewal) and 28+14y (1831–1908, ~10% renewal) terms. Under the 1909 Act (1909–1977), copyright attached on publication with notice; we apply a 2× multiplier to registered tokens to account for noticed-but-unregistered published works, and a 15% renewal rate at year 28 (Barbara Ringer, USCO Study No. 31, 1960; Landes & Posner, 2003). Works from 1923–1963 that were renewed received extensions to 95 years (expiring starting 2019); works from 1964–1977 were auto-renewed by the 1992 Act for 95 years. From 1978–1988 (1976 Act), automatic fixation with curable notice rules captures an estimated 85% of new copyrightable tokens. From 1989–2026 (Berne Act), notice is eliminated and ~98% of new copyrightable human expression is copyrighted on creation (leaving only ~2% explicitly dedicated to the public domain via CC0/Unlicense; permissive licenses like MIT and CC-BY remain copyrighted).
+- *Cumulative stock vs. annual flow*: The 1976 Act flipped the *annual* share of new works overnight in 1978 (from >99% public domain to 15%, then 2% in 1989). Because the chart plots *cumulative* stock since 1800, the 178-year pre-1978 public domain reservoir does not vanish in a single year—instead, it is overwhelmed over the following two decades as digital-era output explodes under automatic copyright, falling from 99.3% in 1977 to 48.6% in 1990, 19.7% in 2000, and 3.8% in 2026.
+
+footer.scroll
