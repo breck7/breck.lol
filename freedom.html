@@ -129,13 +129,13 @@ a:focus-visible {
 }</style>
 <style>img {border: 2px solid #e9e9e9; border-radius: 5px;}</style>
 <style>.scrollParagraph { text-align: left; }</style>
-<div class="scrollSection"><h1 id="particle42" class="printTitleParser"><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976</a></h1>
+<div class="scrollSection"><h1 id="particle62" class="printTitleParser"><a href="public-domain-in-one-chart.html">The Censorship Expansion Act of 1976</a></h1>
 </div>
-<div class="scrollSection"><h1 id="particle45" class="scrollParagraph">Or, the Public Domain in One Chart</h1>
+<div class="scrollSection"><h1 id="particle65" class="scrollParagraph">Or, the Public Domain in One Chart</h1>
 </div>
-<p id="particle47" class="scrollParagraph"><span class="scrollDateline">December 29, 2026 — </span>I made a rough chart about the public domain flip in 1976 that got <a href="https://x.com/breckyunits/status/2137729021953941715">thousands of likes</a>, so I thought I'd iterate and make a second, more robust version. The truth is my first chart underestimated how bad the flip was.</p>
-<p id="particle49" class="scrollParagraph">For the first 188 years of the United States, almost all published information belonged to everyone by default. Copyright was an opt-in monopoly: you had to register, deposit, print a notice, and, if you still cared 14 or 28 years later, pay to renew. Almost nobody did.</p>
-<p id="particle51" class="scrollParagraph">Then, on January 1, 1978, the Copyright Act of 1976 flipped the default. Copyright attached automatically the moment a thought was fixed in any tangible medium. Eleven years later, on March 1, 1989, the Berne Convention Implementation Act eliminated the notice requirement too.</p>
+<p id="particle67" class="scrollParagraph"><span class="scrollDateline">December 29, 2026 — </span>I made a rough chart about the public domain flip in 1976 that got <a href="https://x.com/breckyunits/status/2137729021953941715">thousands of likes</a>, so I thought I'd iterate and make a second, more robust version. The truth is my first chart underestimated how bad the flip was.</p>
+<p id="particle69" class="scrollParagraph">For the first 188 years of the United States, almost all published information belonged to everyone by default. Copyright was an opt-in monopoly: you had to register, deposit, print a notice, and, if you still cared 14 or 28 years later, pay to renew. Almost nobody did.</p>
+<p id="particle71" class="scrollParagraph">Then, on January 1, 1978, the Copyright Act of 1976 flipped the default. Copyright attached automatically the moment a thought was fixed in any tangible medium. Eleven years later, on March 1, 1989, the Berne Convention Implementation Act eliminated the notice requirement too.</p>
 <style>.cw-breakout { width: min(980px, 94vw); margin: 1.5em auto 2em; margin-left: 50%; transform: translateX(-50%); }
 .cw-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); position: relative; }
 .cw-svg { width: 100%; height: auto; display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -228,7 +228,7 @@ a:focus-visible {
     });
 
     var svg = [
-      '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Copywrong: when information became censored by default">',
+      '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The death of the Public Domain">',
       '  <defs>',
       '    <marker id="cw-arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
       '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>',
@@ -238,17 +238,17 @@ a:focus-visible {
       '    </marker>',
       '  </defs>',
       '  <rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>',
-      '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Copywrong: when information became censored by default</text>',
+      '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">The deletion of the public domain</text>',
       '  <path d="' + copyArea + '" fill="#c95b4e"/>',
       '  <path d="' + pdArea + '" fill="#2e8b57"/>',
       '  ' + grid,
       '  <path d="' + linePath + '" fill="none" stroke="#163a5f" stroke-width="2.6" stroke-linejoin="round"/>',
       '  <line x1="' + x1976.toFixed(2) + '" y1="' + pad.top + '" x2="' + x1976.toFixed(2) + '" y2="' + (H - pad.bottom) + '" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="8,5"/>',
       '  <rect x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#1f2937" stroke-width="1.3"/>',
-      // Copyright (Censorship) Expansion Act of 1976 passed - badge left of the dashed line
+      // Copyright Act of 1976 passed - badge left of the dashed line
       '  <g>',
       '    <rect x="' + (x1976 - 236).toFixed(1) + '" y="' + (pad.top + 14) + '" width="216" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#d97706" stroke-width="1.3"/>',
-      '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Copyright (Censorship) Expansion</text>',
+      '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Copyright</text>',
       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 46) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Act of 1976 Passed</text>',
       '    <line x1="' + (x1976 - 20).toFixed(1) + '" y1="' + (pad.top + 34) + '" x2="' + (x1976 - 4).toFixed(1) + '" y2="' + (pad.top + 34) + '" stroke="#b45309" stroke-width="1.8" marker-end="url(#cw-arrow-amber)"/>',
       '  </g>',

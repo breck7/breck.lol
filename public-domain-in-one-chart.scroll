@@ -1,3 +1,23 @@
+// Chart settings: edit these to make a new version of the chart
+replace CW_TITLE The deletion of the public domain
+replace CW_ALT The death of the Public Domain
+replace CW_MARKER_YEAR 1976
+replace CW_MARKER_LINE1 Copyright
+replace CW_MARKER_LINE2 Act of 1976 Passed
+replace CW_EFFECTIVE_YEAR 1978
+replace CW_EFFECTIVE_LINE1 1976 Act effective (1978)
+replace CW_EFFECTIVE_LINE2 (automatic copyright)
+replace CW_BERNE_YEAR 1989
+replace CW_BERNE_LINE1 Berne / notice eliminated
+replace CW_BERNE_LINE2 (March 1, 1989)
+replace CW_PD_LABEL Public domain
+replace CW_COPY_LABEL Copyrighted
+replace CW_PD_COLOR #2e8b57
+replace CW_COPY_COLOR #c95b4e
+replace CW_MARKER_COLOR #f59e0b
+replace CW_X_LABEL Year
+replace CW_Y_LABEL1 % of published information
+
 date 2026-12-29
 tags All IntellectualFreedom
 title The Censorship Expansion Act of 1976
@@ -89,12 +109,12 @@ html
      var copyArea = "M " + xOf(minY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + xOf(maxY).toFixed(2) + "," + yOf(100).toFixed(2) + " L " + linePts.slice().reverse().join(" L ") + " Z";
      var linePath = "M " + linePts.join(" L ");
  
-     var r1978 = rowByYear[1978] || rows[rows.length - 1];
-     var r1989 = rowByYear[1989] || rows[rows.length - 1];
+     var r1978 = rowByYear[CW_EFFECTIVE_YEAR] || rows[rows.length - 1];
+     var r1989 = rowByYear[CW_BERNE_YEAR] || rows[rows.length - 1];
      var r2026 = rows[rows.length - 1];
-     var x1978 = xOf(1978), y1978 = yOf(r1978.pctPd);
-     var x1976 = xOf(1976);
-     var x1989 = xOf(1989), y1989 = yOf(r1989.pctPd);
+     var x1978 = xOf(CW_EFFECTIVE_YEAR), y1978 = yOf(r1978.pctPd);
+     var x1976 = xOf(CW_MARKER_YEAR);
+     var x1989 = xOf(CW_BERNE_YEAR), y1989 = yOf(r1989.pctPd);
  
      var grid = "";
      [0, 20, 40, 60, 80, 100].forEach(function(v) {
@@ -111,7 +131,7 @@ html
      });
  
      var svg = [
-       '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Copywrong: when information became censored by default">',
+       '<svg class="cw-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="CW_ALT">',
        '  <defs>',
        '    <marker id="cw-arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">',
        '      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>',
@@ -121,41 +141,41 @@ html
        '    </marker>',
        '  </defs>',
        '  <rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>',
-       '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Copywrong: when information became censored by default</text>',
-       '  <path d="' + copyArea + '" fill="#c95b4e"/>',
-       '  <path d="' + pdArea + '" fill="#2e8b57"/>',
+       '  <text x="' + (pad.left + pw / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">CW_TITLE</text>',
+       '  <path d="' + copyArea + '" fill="CW_COPY_COLOR"/>',
+       '  <path d="' + pdArea + '" fill="CW_PD_COLOR"/>',
        '  ' + grid,
        '  <path d="' + linePath + '" fill="none" stroke="#163a5f" stroke-width="2.6" stroke-linejoin="round"/>',
-       '  <line x1="' + x1976.toFixed(2) + '" y1="' + pad.top + '" x2="' + x1976.toFixed(2) + '" y2="' + (H - pad.bottom) + '" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="8,5"/>',
+       '  <line x1="' + x1976.toFixed(2) + '" y1="' + pad.top + '" x2="' + x1976.toFixed(2) + '" y2="' + (H - pad.bottom) + '" stroke="CW_MARKER_COLOR" stroke-width="2.4" stroke-dasharray="8,5"/>',
        '  <rect x="' + pad.left + '" y="' + pad.top + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#1f2937" stroke-width="1.3"/>',
-       // Copyright (Censorship) Expansion Act of 1976 passed - badge left of the dashed line
+       // Copyright Act of 1976 passed - badge left of the dashed line
        '  <g>',
        '    <rect x="' + (x1976 - 236).toFixed(1) + '" y="' + (pad.top + 14) + '" width="216" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#d97706" stroke-width="1.3"/>',
-       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Copyright (Censorship) Expansion</text>',
-       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 46) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Act of 1976 Passed</text>',
+       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 31) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">CW_MARKER_LINE1</text>',
+       '    <text x="' + (x1976 - 128).toFixed(1) + '" y="' + (pad.top + 46) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">CW_MARKER_LINE2</text>',
        '    <line x1="' + (x1976 - 20).toFixed(1) + '" y1="' + (pad.top + 34) + '" x2="' + (x1976 - 4).toFixed(1) + '" y2="' + (pad.top + 34) + '" stroke="#b45309" stroke-width="1.8" marker-end="url(#cw-arrow-amber)"/>',
        '  </g>',
        // 1976 Act effective (1978) - clean badge & arrow
        '  <g>',
        '    <rect x="' + (x1978 - 224).toFixed(1) + '" y="' + (y1978 + 86).toFixed(1) + '" width="184" height="40" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
-       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 103).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1976 Act effective (1978)</text>',
-       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 118).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(automatic copyright)</text>',
+       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 103).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">CW_EFFECTIVE_LINE1</text>',
+       '    <text x="' + (x1978 - 132).toFixed(1) + '" y="' + (y1978 + 118).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">CW_EFFECTIVE_LINE2</text>',
        '    <line x1="' + (x1978 - 40).toFixed(1) + '" y1="' + (y1978 + 92).toFixed(1) + '" x2="' + (x1978 - 4).toFixed(1) + '" y2="' + (y1978 + 5).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
        '  </g>',
        // Berne / notice eliminated (1989) - clean badge well inside right edge
        '  <g>',
        '    <rect x="' + (x1989 - 267).toFixed(1) + '" y="' + (y1989 + 18).toFixed(1) + '" width="194" height="38" rx="5" fill="rgba(255,255,255,0.93)" stroke="#1e293b" stroke-width="1.1"/>',
-       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 34).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Berne / notice eliminated</text>',
-       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 49).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">(March 1, 1989)</text>',
+       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 34).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">CW_BERNE_LINE1</text>',
+       '    <text x="' + (x1989 - 170).toFixed(1) + '" y="' + (y1989 + 49).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#334155">CW_BERNE_LINE2</text>',
        '    <line x1="' + (x1989 - 73).toFixed(1) + '" y1="' + (y1989 + 28).toFixed(1) + '" x2="' + (x1989 - 5).toFixed(1) + '" y2="' + (y1989 + 3).toFixed(1) + '" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cw-arrow-dark)"/>',
        '  </g>',
        // Legend top right
        '  <g>',
        '    <rect x="' + (W - pad.right - 134) + '" y="' + (pad.top + 10) + '" width="124" height="48" rx="5" fill="rgba(255,255,255,0.94)" stroke="#94a3b8" stroke-width="1"/>',
-       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 19) + '" width="18" height="11" fill="#2e8b57" stroke="#1f2937" stroke-width="0.6"/>',
-       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 28.5) + '" font-size="12" fill="#0f172a">Public domain</text>',
-       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 37) + '" width="18" height="11" fill="#c95b4e" stroke="#1f2937" stroke-width="0.6"/>',
-       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 46.5) + '" font-size="12" fill="#0f172a">Copyrighted</text>',
+       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 19) + '" width="18" height="11" fill="CW_PD_COLOR" stroke="#1f2937" stroke-width="0.6"/>',
+       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 28.5) + '" font-size="12" fill="#0f172a">CW_PD_LABEL</text>',
+       '    <rect x="' + (W - pad.right - 124) + '" y="' + (pad.top + 37) + '" width="18" height="11" fill="CW_COPY_COLOR" stroke="#1f2937" stroke-width="0.6"/>',
+       '    <text x="' + (W - pad.right - 100) + '" y="' + (pad.top + 46.5) + '" font-size="12" fill="#0f172a">CW_COPY_LABEL</text>',
        '  </g>',
        // Bottom-left data note box
        '  <g>',
@@ -165,9 +185,9 @@ html
        '    <text x="' + (pad.left + 26) + '" y="' + (H - pad.bottom - 18) + '" font-size="11.2" font-style="italic" fill="#1e293b">Post-1978: automatic copyright on fixation → ' + r2026.pctPd.toFixed(1) + '% public domain by ' + r2026.year + '.</text>',
        '  </g>',
        // Axis titles
-       '  <text x="' + (pad.left + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Year</text>',
+       '  <text x="' + (pad.left + pw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">CW_X_LABEL</text>',
        '  <text transform="translate(22,' + (pad.top + ph / 2) + ') rotate(-90)" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">',
-       '    <tspan x="0" dy="-0.35em">% of published information</tspan>',
+       '    <tspan x="0" dy="-0.35em">CW_Y_LABEL1</tspan>',
        '    <tspan x="0" dy="1.2em">in the public domain</tspan>',
        '  </text>',
        // Hover cursor & interactive overlay
