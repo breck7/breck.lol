@@ -1,5 +1,5 @@
 parserId,uses
-blankLineParser,22101
+blankLineParser,22099
 BlobParser,17540
 cssLineParser,17049
 catchAllParagraphParser,8317
@@ -11,7 +11,7 @@ replyParser,4348
 parentParser,4346
 threadParser,2891
 scrollImportedParser,2405
-slashCommentParser,2347
+slashCommentParser,2346
 quickLinkParser,1930
 storyParser,1813
 scoreParser,1768
@@ -62,7 +62,7 @@ topRankParser,154
 topLanguageParser,154
 homepageParser,154
 idParser,154
-endSnippetParser,145
+endSnippetParser,144
 captionAftertextParser,124
 quoteLineParser,113
 scrollQuestionParser,101
@@ -77,7 +77,6 @@ printRelatedParser,66
 h3Parser,46
 scrollLinkParser,45
 codeParser,45
-replaceParser,44
 mediumColumnsParser,43
 openGraphImageParser,39
 printTableParser,39
@@ -88,6 +87,7 @@ quickParagraphParser,31
 openGraphParser,30
 openGraphDescriptionParser,28
 scrollTableDelimiterParser,28
+replaceParser,26
 htmlInlineParser,24
 scrollNavParser,23
 scrollLinkTitleParser,22
